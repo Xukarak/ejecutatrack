@@ -51,7 +51,7 @@ export default function AppShell({
   const contractNav: NavLink[] = contractId
     ? [
         { href: `/contratos/${contractId}/configuracion`, label: 'Configuración', icon: Settings },
-        { label: 'Presupuesto', icon: List, disabled: true },
+        { href: `/contratos/${contractId}/presupuesto`, label: 'Presupuesto', icon: List },
         { label: 'Programación y avance', icon: Calendar, disabled: true },
         { label: 'Costos', icon: Wallet, disabled: true },
         { label: 'Subcontratistas', icon: Users, disabled: true },

@@ -38,12 +38,15 @@ El desarrollo de EjecutaTrack se estructurará de forma incremental a través de
 ## Hito 2: Presupuesto e Ítems de Obra (v0.2.0)
 
 - **Objetivo:** Permitir al usuario estructurar el presupuesto detallado de su contrato organizándolo en capítulos e ítems específicos.
+- **Estado:** Completado.
 - **Alcance:**
-  - Creación manual de capítulos de obra.
+  - Creación manual de capítulos de obra (campo capítulo + agrupación en la tabla).
   - Creación manual de ítems (Código, descripción, unidad, cantidad contratada, valor unitario).
-  - Cálculo automático de valor total por ítem y peso porcentual presupuestal.
-  - Edición y eliminación de ítems sin avance asociado.
-- **Hito de cierre:** El usuario puede visualizar la tabla completa de presupuesto y verificar que la suma total coincida con el valor inicial del contrato.
+  - Cálculo automático de valor total por ítem y peso porcentual presupuestal (con `finance.ts`/`decimal.js`).
+  - Edición y eliminación de ítems.
+  - Módulo accesible desde el App Shell (sidebar del contrato) y servicio `items.ts` con pruebas.
+- **Hito de cierre:** El usuario puede visualizar la tabla completa de presupuesto agrupada por capítulos, con KPI de VTP y alerta cuando la suma de ítems supera el valor inicial del contrato.
+- **Pendiente diferido:** el bloqueo de borrado de ítems con avances físicos o costos vinculados (PRD §4) se implementará al construir esos módulos (Hitos 3 y 4), ya que esos registros aún no existen.
 
 ---
 

@@ -8,6 +8,7 @@ import { useSupabaseBrowser } from '@/hooks/useSupabaseBrowser';
 import { getContractById, getContractMembers } from '@/services/contracts';
 import { getItems, createItem, updateItem, deleteItem } from '@/services/items';
 import { getCurrentUser } from '@/services/auth';
+import { valorTotalItem, valorTotalPresupuesto, pesoPorcentual } from '@/lib/finance';
 import { Contract, ContractItem } from '@/types/schema';
 
 export default function PresupuestoContratoPage() {
@@ -25,6 +26,7 @@ export default function PresupuestoContratoPage() {
   // Estados de Modal Form
   const [showModal, setShowModal] = useState(false);
   const [editingItem, setEditingItem] = useState<ContractItem | null>(null);
+  const [chapter, setChapter] = useState('');
   const [itemCode, setItemCode] = useState('');
   const [description, setDescription] = useState('');
   const [unit, setUnit] = useState('m');
@@ -66,6 +68,7 @@ export default function PresupuestoContratoPage() {
 
   const handleOpenCreateModal = () => {
     setEditingItem(null);
+    setChapter('');
     setItemCode('');
     setDescription('');
     setUnit('m');
@@ -78,6 +81,7 @@ export default function PresupuestoContratoPage() {
 
   const handleOpenEditModal = (item: ContractItem) => {
     setEditingItem(item);
+    setChapter(item.chapter || '');
     setItemCode(item.code);
     setDescription(item.description);
     setUnit(item.unit);
@@ -110,7 +114,7 @@ export default function PresupuestoContratoPage() {
     const qty = parseFloat(quantity);
     const price = parseFloat(unitPrice);
 
-    if (!itemCode.trim() || !description.trim() || !unit.trim()) {
+    if (!chapter.trim() || !itemCode.trim() || !description.trim() || !unit.trim()) {
       setError('Por favor, completa todos los campos.');
       setSaving(false);
       return;
@@ -140,7 +144,7 @@ export default function PresupuestoContratoPage() {
             unit,
             quantity: qty,
             unit_value: price,
-            chapter: editingItem.chapter || 'General',
+            chapter: chapter.trim(),
           },
           supabase,
         );
@@ -155,7 +159,7 @@ export default function PresupuestoContratoPage() {
             unit,
             quantity: qty,
             unit_value: price,
-            chapter: 'General',
+            chapter: chapter.trim(),
           },
           supabase,
         );
@@ -170,8 +174,19 @@ export default function PresupuestoContratoPage() {
     }
   };
 
-  // Calcular el Valor Total del Presupuesto (VTP)
-  const vtp = items.reduce((acc, curr) => acc + (curr.total_value || 0), 0);
+  // Calcular el Valor Total del Presupuesto (VTP) con precisión decimal (finance.ts)
+  const vtp = valorTotalPresupuesto(
+    items.map((i) => ({ cantidad: i.quantity, valorUnitario: i.unit_value })),
+  );
+  const vtpNumber = vtp.toNumber();
+
+  // Agrupar ítems por capítulo (preservando el orden de aparición)
+  const groupedItems = items.reduce<Record<string, ContractItem[]>>((acc, item) => {
+    const ch = item.chapter || 'General';
+    (acc[ch] = acc[ch] || []).push(item);
+    return acc;
+  }, {});
+  const chapters = Object.keys(groupedItems);
 
   const formatCurrency = (val: number) => {
     return new Intl.NumberFormat('es-CO', {
@@ -221,7 +236,7 @@ export default function PresupuestoContratoPage() {
                 Presupuesto Actual (VTP)
               </span>
               <span className="text-lg font-bold text-white block mt-0.5">
-                {formatCurrency(vtp)}
+                {formatCurrency(vtpNumber)}
               </span>
             </div>
 
@@ -266,7 +281,7 @@ export default function PresupuestoContratoPage() {
       )}
 
       {/* Alerta de Presupuesto Excedido */}
-      {contract && vtp > contract.initial_value && (
+      {contract && vtp.greaterThan(contract.initial_value) && (
         <div className="mb-6 p-4 rounded-lg bg-status-suspendido-bg border border-red-500/30 text-status-suspendido-text text-sm flex items-start gap-2">
           <svg
             xmlns="http://www.w3.org/2000/svg"
@@ -284,8 +299,8 @@ export default function PresupuestoContratoPage() {
           </svg>
           <div>
             <span className="font-semibold block">¡Presupuesto Excedido!</span>
-            El valor total de los ítems de obra ({formatCurrency(vtp)}) supera el valor inicial
-            asignado del contrato ({formatCurrency(contract.initial_value)}).
+            El valor total de los ítems de obra ({formatCurrency(vtpNumber)}) supera el valor
+            inicial asignado del contrato ({formatCurrency(contract.initial_value)}).
           </div>
         </div>
       )}
@@ -350,52 +365,64 @@ export default function PresupuestoContratoPage() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-neutral-800/50">
-                {items.map((item) => {
-                  const totalVal = item.total_value || item.quantity * item.unit_value;
-                  const weightPct = vtp > 0 ? (totalVal / vtp) * 100 : 0;
-                  return (
-                    <tr key={item.id} className="hover:bg-neutral-900/10 transition-colors">
-                      <td className="px-6 py-4 font-semibold text-white">{item.code}</td>
+                {chapters.map((ch) => (
+                  <React.Fragment key={ch}>
+                    <tr className="bg-neutral-900/40">
                       <td
-                        className="px-6 py-4 text-neutral-300 max-w-xs truncate"
-                        title={item.description}
+                        colSpan={canEdit ? 8 : 7}
+                        className="px-6 py-2.5 text-xs font-semibold uppercase tracking-wider text-neutral-300"
                       >
-                        {item.description}
+                        {ch}
                       </td>
-                      <td className="px-6 py-4 text-center">{item.unit}</td>
-                      <td className="px-6 py-4 text-right font-medium">
-                        {item.quantity.toLocaleString('es-CO')}
-                      </td>
-                      <td className="px-6 py-4 text-right text-neutral-350">
-                        {formatCurrency(item.unit_value)}
-                      </td>
-                      <td className="px-6 py-4 text-right font-semibold text-white">
-                        {formatCurrency(totalVal)}
-                      </td>
-                      <td className="px-6 py-4 text-right font-semibold text-primary">
-                        {weightPct.toFixed(2)}%
-                      </td>
-                      {canEdit && (
-                        <td className="px-6 py-4 text-right whitespace-nowrap">
-                          <div className="flex justify-end gap-2">
-                            <button
-                              onClick={() => handleOpenEditModal(item)}
-                              className="text-xs text-neutral-400 hover:text-white bg-neutral-900 border border-neutral-800 hover:bg-neutral-800 px-2.5 py-1.5 rounded-lg transition-all cursor-pointer"
-                            >
-                              Editar
-                            </button>
-                            <button
-                              onClick={() => handleDeleteItem(item.id)}
-                              className="text-xs text-red-500 hover:text-red-400 bg-red-500/5 hover:bg-red-500/10 border border-red-500/10 hover:border-red-500/30 px-2.5 py-1.5 rounded-lg transition-all cursor-pointer"
-                            >
-                              Eliminar
-                            </button>
-                          </div>
-                        </td>
-                      )}
                     </tr>
-                  );
-                })}
+                    {groupedItems[ch].map((item) => {
+                      const totalVal = valorTotalItem(item.quantity, item.unit_value);
+                      const weightPct = pesoPorcentual(totalVal, vtp);
+                      return (
+                        <tr key={item.id} className="hover:bg-neutral-900/10 transition-colors">
+                          <td className="px-6 py-4 font-semibold text-white">{item.code}</td>
+                          <td
+                            className="px-6 py-4 text-neutral-300 max-w-xs truncate"
+                            title={item.description}
+                          >
+                            {item.description}
+                          </td>
+                          <td className="px-6 py-4 text-center">{item.unit}</td>
+                          <td className="px-6 py-4 text-right font-medium">
+                            {item.quantity.toLocaleString('es-CO')}
+                          </td>
+                          <td className="px-6 py-4 text-right text-neutral-350">
+                            {formatCurrency(item.unit_value)}
+                          </td>
+                          <td className="px-6 py-4 text-right font-semibold text-white">
+                            {formatCurrency(totalVal.toNumber())}
+                          </td>
+                          <td className="px-6 py-4 text-right font-semibold text-primary">
+                            {weightPct.toFixed(2)}%
+                          </td>
+                          {canEdit && (
+                            <td className="px-6 py-4 text-right whitespace-nowrap">
+                              <div className="flex justify-end gap-2">
+                                <button
+                                  onClick={() => handleOpenEditModal(item)}
+                                  className="text-xs text-neutral-400 hover:text-white bg-neutral-900 border border-neutral-800 hover:bg-neutral-800 px-2.5 py-1.5 rounded-lg transition-all cursor-pointer"
+                                >
+                                  Editar
+                                </button>
+                                <button
+                                  onClick={() => handleDeleteItem(item.id)}
+                                  className="text-xs text-red-500 hover:text-red-400 bg-red-500/5 hover:bg-red-500/10 border border-red-500/10 hover:border-red-500/30 px-2.5 py-1.5 rounded-lg transition-all cursor-pointer"
+                                >
+                                  Eliminar
+                                </button>
+                              </div>
+                            </td>
+                          )}
+                        </tr>
+                      );
+                    })}
+                  </React.Fragment>
+                ))}
               </tbody>
             </table>
           </div>
@@ -414,6 +441,25 @@ export default function PresupuestoContratoPage() {
             </p>
 
             <form onSubmit={handleSaveItem} className="space-y-4">
+              <div>
+                <label
+                  htmlFor="chapter"
+                  className="block text-xs text-neutral-300 font-medium mb-1.5"
+                >
+                  Capítulo *
+                </label>
+                <input
+                  id="chapter"
+                  type="text"
+                  required
+                  placeholder="Ej: Capítulo 1: Cimentación"
+                  className="bg-neutral-900 border border-neutral-800 focus:border-primary text-white rounded-lg px-3 py-2 outline-none w-full text-sm"
+                  value={chapter}
+                  onChange={(e) => setChapter(e.target.value)}
+                  disabled={saving}
+                />
+              </div>
+
               <div className="grid grid-cols-3 gap-4">
                 <div className="col-span-2">
                   <label

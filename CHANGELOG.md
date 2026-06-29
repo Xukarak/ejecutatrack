@@ -4,6 +4,24 @@ Todos los cambios notables en este proyecto serán documentados en este archivo.
 
 ---
 
+## [v0.2.0] - 2026-06-29 — Cierre Hito 2: Presupuesto e Ítems
+
+### Añadido
+
+- **Módulo de Presupuesto** (`/contratos/[id]/presupuesto`): tabla de ítems **agrupada por capítulos**, con columnas código, descripción, unidad, cantidad, valor unitario, total y peso %. CRUD de ítems vía modal (crear/editar/eliminar) con permisos por rol (director/residente). Servicio `items.ts` con pruebas.
+- KPI de Valor Total del Presupuesto (VTP) y **alerta de presupuesto excedido** vs. valor inicial del contrato.
+
+### Cambiado
+
+- El módulo "Presupuesto" se **habilitó en el App Shell** (antes estaba como "pronto" y la ruta quedaba huérfana).
+- Los cálculos de VTP, total por ítem y peso porcentual ahora usan **`finance.ts` (`decimal.js`)** en vez de `number` nativo, cumpliendo la regla de precisión monetaria.
+
+### Pendiente diferido
+
+- Bloqueo de borrado de ítems con avances/costos vinculados (PRD §4): se hará en los Hitos 3 y 4, cuando existan esos registros.
+
+---
+
 ## [v0.1.1] - 2026-06-29 — Refactor cliente-servidor y App Shell
 
 ### Cambiado
