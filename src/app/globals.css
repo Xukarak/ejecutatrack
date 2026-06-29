@@ -1,0 +1,56 @@
+@import 'tailwindcss';
+
+:root {
+  --color-background: #0c0d0e;
+  --color-foreground: #ffffff;
+  --color-surface: #18191b;
+  --color-surface-hover: #222326;
+
+  --color-primary: #d4ff70;
+  --color-primary-hover: #c2f05a;
+  --color-primary-foreground: #0c0d0e;
+
+  --color-status-ejecucion-bg: rgba(212, 255, 112, 0.1);
+  --color-status-ejecucion-text: #d4ff70;
+
+  --color-status-planificacion-bg: #2e3033;
+  --color-status-planificacion-text: #a3a8b0;
+
+  --color-status-suspendido-bg: rgba(239, 68, 68, 0.1);
+  --color-status-suspendido-text: #ef4444;
+
+  --color-status-liquidado-bg: rgba(59, 130, 246, 0.1);
+  --color-status-liquidado-text: #3b82f6;
+}
+
+@theme inline {
+  --color-background: var(--color-background);
+  --color-foreground: var(--color-foreground);
+  --color-surface: var(--color-surface);
+  --color-surface-hover: var(--color-surface-hover);
+
+  --color-primary: var(--color-primary);
+  --color-primary-hover: var(--color-primary-hover);
+  --color-primary-foreground: var(--color-primary-foreground);
+
+  --color-status-ejecucion-bg: var(--color-status-ejecucion-bg);
+  --color-status-ejecucion-text: var(--color-status-ejecucion-text);
+
+  --color-status-planificacion-bg: var(--color-status-planificacion-bg);
+  --color-status-planificacion-text: var(--color-status-planificacion-text);
+
+  --color-status-suspendido-bg: var(--color-status-suspendido-bg);
+  --color-status-suspendido-text: var(--color-status-suspendido-text);
+
+  --color-status-liquidado-bg: var(--color-status-liquidado-bg);
+  --color-status-liquidado-text: var(--color-status-liquidado-text);
+
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
+body {
+  background: var(--color-background);
+  color: var(--color-foreground);
+  font-family: var(--font-sans), Arial, Helvetica, sans-serif;
+}
