@@ -96,7 +96,7 @@ CREATE TABLE IF NOT EXISTS public.contract_deductions (
 
 ### A. Helper de Seguridad para evitar recursión de RLS
 
-Función ejecutada como `SECURITY DEFINER` para evitar recursión infinita de políticas RLS al evaluar pertenencia de contratos:
+Funciones ejecutadas como `SECURITY DEFINER` para evitar recursión infinita de políticas RLS al evaluar pertenencia y permisos de dirección sobre contratos:
 
 ```sql
 CREATE OR REPLACE FUNCTION public.is_contract_member(target_contract_id uuid)
@@ -106,6 +106,18 @@ BEGIN
     SELECT 1 FROM public.contract_members
     WHERE contract_members.contract_id = target_contract_id
       AND contract_members.user_id = auth.uid()
+  );
+END;
+$$ LANGUAGE plpgsql STABLE SECURITY DEFINER;
+
+CREATE OR REPLACE FUNCTION public.is_contract_director(target_contract_id uuid)
+RETURNS boolean AS $$
+BEGIN
+  RETURN EXISTS (
+    SELECT 1 FROM public.contract_members
+    WHERE contract_members.contract_id = target_contract_id
+      AND contract_members.user_id = auth.uid()
+      AND contract_members.role = 'director'
   );
 END;
 $$ LANGUAGE plpgsql STABLE SECURITY DEFINER;
@@ -183,14 +195,9 @@ CREATE POLICY "members_read_members" ON public.contract_members
   FOR SELECT TO authenticated USING (public.is_contract_member(contract_id));
 
 CREATE POLICY "directors_manage_members" ON public.contract_members
-  FOR ALL TO authenticated USING (
-    EXISTS (
-      SELECT 1 FROM public.contract_members
-      WHERE contract_members.contract_id = contract_members.contract_id
-      AND contract_members.user_id = auth.uid()
-      AND contract_members.role = 'director'
-    )
-  );
+  FOR ALL TO authenticated
+  USING (public.is_contract_director(contract_id))
+  WITH CHECK (public.is_contract_director(contract_id));
 
 -- Políticas de contratos (seguridad basada en membresía)
 CREATE POLICY "members_read_contract" ON public.contracts
@@ -200,22 +207,46 @@ CREATE POLICY "users_insert_contract" ON public.contracts
   FOR INSERT TO authenticated WITH CHECK (auth.uid() = user_id);
 
 CREATE POLICY "directors_write_contract" ON public.contracts
-  FOR UPDATE TO authenticated USING (
-    EXISTS (
-      SELECT 1 FROM public.contract_members
-      WHERE contract_members.contract_id = id
-      AND contract_members.user_id = auth.uid()
-      AND contract_members.role = 'director'
-    )
-  );
+  FOR UPDATE TO authenticated
+  USING (public.is_contract_director(id))
+  WITH CHECK (public.is_contract_director(id));
 
 -- Políticas heredadas de contratos en tablas hijas
 CREATE POLICY "members_access_contract_items" ON public.contract_items
-  FOR ALL TO authenticated USING (public.is_contract_member(contract_id));
+  FOR ALL TO authenticated
+  USING (public.is_contract_member(contract_id))
+  WITH CHECK (public.is_contract_member(contract_id));
 
-CREATE POLICY "members_access_tax_settings" ON public.tax_settings
-  FOR ALL TO authenticated USING (public.is_contract_member(contract_id));
+CREATE POLICY "members_access_schedule_entries" ON public.schedule_entries
+  FOR ALL TO authenticated
+  USING (
+    EXISTS (
+      SELECT 1 FROM public.contract_items ci
+      WHERE ci.id = schedule_entries.item_id
+        AND public.is_contract_member(ci.contract_id)
+    )
+  )
+  WITH CHECK (
+    EXISTS (
+      SELECT 1 FROM public.contract_items ci
+      WHERE ci.id = schedule_entries.item_id
+        AND public.is_contract_member(ci.contract_id)
+    )
+  );
 
-CREATE POLICY "members_access_contract_deductions" ON public.contract_deductions
-  FOR ALL TO authenticated USING (public.is_contract_member(contract_id));
+CREATE POLICY "members_read_tax_settings" ON public.tax_settings
+  FOR SELECT TO authenticated USING (public.is_contract_member(contract_id));
+
+CREATE POLICY "directors_manage_tax_settings" ON public.tax_settings
+  FOR ALL TO authenticated
+  USING (public.is_contract_director(contract_id))
+  WITH CHECK (public.is_contract_director(contract_id));
+
+CREATE POLICY "members_read_contract_deductions" ON public.contract_deductions
+  FOR SELECT TO authenticated USING (public.is_contract_member(contract_id));
+
+CREATE POLICY "directors_manage_contract_deductions" ON public.contract_deductions
+  FOR ALL TO authenticated
+  USING (public.is_contract_director(contract_id))
+  WITH CHECK (public.is_contract_director(contract_id));
 ```
