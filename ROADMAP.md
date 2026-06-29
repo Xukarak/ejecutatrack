@@ -21,14 +21,17 @@ El desarrollo de EjecutaTrack se estructurará de forma incremental a través de
 ## Hito 1: Autenticación, Contratos y Configuración Tributaria (v0.1.0)
 
 - **Objetivo:** Implementar la base de usuarios de la aplicación, permitir el registro/login/logout, la creación de fichas de contratos de obra y la parametrización de sus impuestos/deducciones específicos.
+- **Estado:** Completado.
 - **Alcance:**
   - Login y registro con Supabase Auth.
   - Tablero central con listado de contratos a los que el usuario pertenece.
-  - Formulario de creación de contrato (Nombre, cliente, valor inicial, fechas, ubicación).
+  - Formulario de creación **y edición** de contrato (Nombre, cliente, valor inicial, fechas, ubicación, observaciones).
   - Panel de configuración de impuestos/deducciones (Retenciones, estampillas, IVA, AIU) por contrato.
   - Gestión de colaboradores: invitar usuarios por rol (residente, interventor, contratista) y revocar acceso.
   - RLS (Row Level Security) por **membresía** activo en Supabase (ver `ARCHITECTURE.md` §4).
-- **Hito de cierre:** Un usuario registrado puede crear su contrato, parametrizar sus retenciones e impuestos, invitar a un colaborador, y visualizarlo en una lista segura.
+- **Hito de cierre:** Un usuario registrado puede crear su contrato, parametrizar sus retenciones e impuestos, invitar a un colaborador, y visualizarlo en una lista segura. ✅ Verificado en vivo contra Supabase.
+- **Pruebas:** unitarias (validadores auth + cálculos `finance`), integración de servicios (`contracts`, `taxes`) con cliente Supabase simulado, y de componente (formulario de contrato). 24 pruebas en verde.
+- **Limitación conocida:** invitar colaboradores solo funciona si el usuario invitado ya tiene cuenta (se busca por correo en `profiles`). La invitación a correos sin cuenta queda como mejora futura.
 
 ---
 

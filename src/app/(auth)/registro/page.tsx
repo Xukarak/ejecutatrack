@@ -4,10 +4,12 @@ import React, { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { registro } from '@/services/auth';
+import { useSupabaseBrowser } from '@/hooks/useSupabaseBrowser';
 import { UserRole } from '@/types/schema';
 
 export default function RegistroPage() {
   const router = useRouter();
+  const supabase = useSupabaseBrowser();
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -34,7 +36,7 @@ export default function RegistroPage() {
     }
 
     try {
-      await registro(email, password, fullName, role);
+      await registro(email, password, fullName, role, supabase);
       // Redirigir al dashboard al registrarse exitosamente
       router.push('/');
       router.refresh();

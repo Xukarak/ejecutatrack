@@ -1,9 +1,7 @@
-import { createClient } from '@/utils/supabase/client';
+import type { SupabaseClient } from '@supabase/supabase-js';
 import { Contract, ContractMember, UserRole } from '@/types/schema';
 
-const defaultClient = createClient();
-
-export async function getContracts(client = defaultClient): Promise<Contract[]> {
+export async function getContracts(client: SupabaseClient): Promise<Contract[]> {
   const { data, error } = await client
     .from('contracts')
     .select('*')
@@ -15,7 +13,7 @@ export async function getContracts(client = defaultClient): Promise<Contract[]> 
 
 export async function createContract(
   contract: Omit<Contract, 'id' | 'user_id' | 'created_at' | 'updated_at'>,
-  client = defaultClient,
+  client: SupabaseClient,
 ): Promise<Contract> {
   const {
     data: { user },
@@ -24,10 +22,23 @@ export async function createContract(
 
   const { data, error } = await client
     .from('contracts')
-    .insert({
-      ...contract,
-      user_id: user.id,
-    })
+    .insert({ ...contract, user_id: user.id })
+    .select()
+    .single();
+
+  if (error) throw new Error(error.message);
+  return data as Contract;
+}
+
+export async function updateContract(
+  id: string,
+  fields: Partial<Omit<Contract, 'id' | 'user_id' | 'created_at' | 'updated_at'>>,
+  client: SupabaseClient,
+): Promise<Contract> {
+  const { data, error } = await client
+    .from('contracts')
+    .update(fields)
+    .eq('id', id)
     .select()
     .single();
 
@@ -37,7 +48,7 @@ export async function createContract(
 
 export async function getContractById(
   id: string,
-  client = defaultClient,
+  client: SupabaseClient,
 ): Promise<Contract | null> {
   const { data, error } = await client.from('contracts').select('*').eq('id', id).maybeSingle();
 
@@ -47,7 +58,7 @@ export async function getContractById(
 
 export async function getContractMembers(
   contractId: string,
-  client = defaultClient,
+  client: SupabaseClient,
 ): Promise<ContractMember[]> {
   const { data, error } = await client
     .from('contract_members')
@@ -62,7 +73,7 @@ export async function inviteContractMember(
   contractId: string,
   email: string,
   role: UserRole,
-  client = defaultClient,
+  client: SupabaseClient,
 ): Promise<ContractMember> {
   // 1. Buscar al usuario en profiles por su email
   const { data: profile, error: profileError } = await client
@@ -86,7 +97,7 @@ export async function inviteContractMember(
     .insert({
       contract_id: contractId,
       user_id: profile.id,
-      role: role,
+      role,
       invited_by: currentUser.id,
     })
     .select()
@@ -98,9 +109,8 @@ export async function inviteContractMember(
 
 export async function removeContractMember(
   memberId: string,
-  client = defaultClient,
+  client: SupabaseClient,
 ): Promise<void> {
   const { error } = await client.from('contract_members').delete().eq('id', memberId);
-
   if (error) throw new Error(error.message);
 }

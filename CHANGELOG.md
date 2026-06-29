@@ -4,6 +4,46 @@ Todos los cambios notables en este proyecto serán documentados en este archivo.
 
 ---
 
+## [v0.1.1] - 2026-06-29 — Refactor cliente-servidor y App Shell
+
+### Cambiado
+
+- **Servicios cliente-agnósticos (SSR):** se eliminó el cliente de Supabase singleton de navegador en los servicios (`auth`, `contracts`, `taxes`); ahora el cliente se **inyecta** como parámetro. Esto permite usarlos en Server Components (servidor) y en componentes de cliente. Nuevo hook `useSupabaseBrowser` para el cliente de navegador memorizado.
+- **Dashboard en el servidor:** el listado de contratos (`/`) pasó a ser **Server Component** (carga datos en el servidor respetando RLS por cookies), con `loading.tsx` para el estado de carga.
+
+### Añadido
+
+- **App Shell** (`src/components/layout/AppShell.tsx` + `(dashboard)/layout.tsx`): sidebar colapsable con navegación de 2 niveles (global + contrato), barra superior con CTA, menú de usuario y cierre de sesión, y **drawer responsive** en móvil. Íconos con `lucide-react`. Reemplaza el `Navbar` por página.
+- Estructura de módulos del contrato visible en el sidebar (Presupuesto, Costos, etc. marcados "pronto") para organizar la navegación antes de sumar módulos.
+
+### Notas
+
+- El **modo claro / campo** (toggle de tema) queda pendiente: requiere migrar las pantallas a tokens semánticos (hoy usan utilidades `neutral-*` fijas). Se hará como tarea previa a Hito 5.
+
+---
+
+## [v0.1.0] - 2026-06-29 — Cierre Hito 1
+
+### Añadido
+
+- **Autenticación:** registro (con rol y validación de contraseña ≥6), login y logout con Supabase Auth; protección de rutas vía `proxy.ts`.
+- **Contratos:** listado en dashboard (estados carga/vacío/error), creación, **edición de metadatos** (`/contratos/[id]/editar`) y servicio `updateContract`.
+- **Configuración tributaria:** AIU + IVA sobre utilidad y lista dinámica de deducciones por contrato.
+- **Colaboradores:** invitar por rol y revocar acceso (RLS por membresía).
+- **Pruebas (24 en verde):** integración de servicios `contracts`/`taxes` con cliente Supabase simulado (`src/test/mock-supabase.ts`), componente del formulario de contrato, y unitarias previas (auth + finance).
+
+### Corregido
+
+- Eliminada la ruta `/` duplicada (se borró la landing `src/app/page.tsx`; el dashboard es el home).
+- Eliminado el cliente Supabase duplicado y sin uso (`src/lib/supabase.ts`); se estandariza en `@supabase/ssr`.
+- Corregido `step` inválido en el input de IVA de la pantalla de configuración.
+
+### Limitación conocida
+
+- Invitar colaboradores requiere que el usuario invitado ya tenga cuenta (búsqueda por correo en `profiles`).
+
+---
+
 ## [v0.1.0-alpha] - 2026-06-29
 
 ### Cambiado (Revisión de Supervisión Técnica)

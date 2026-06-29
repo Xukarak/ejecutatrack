@@ -4,9 +4,11 @@ import React, { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { login } from '@/services/auth';
+import { useSupabaseBrowser } from '@/hooks/useSupabaseBrowser';
 
 export default function LoginPage() {
   const router = useRouter();
+  const supabase = useSupabaseBrowser();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
@@ -25,7 +27,7 @@ export default function LoginPage() {
     }
 
     try {
-      await login(email, password);
+      await login(email, password, supabase);
       // Redirigir al dashboard al iniciar sesión exitosamente
       router.push('/');
       router.refresh();

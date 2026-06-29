@@ -1,11 +1,9 @@
-import { createClient } from '@/utils/supabase/client';
+import type { SupabaseClient } from '@supabase/supabase-js';
 import { TaxSettings, ContractDeduction } from '@/types/schema';
-
-const defaultClient = createClient();
 
 export async function getTaxSettings(
   contractId: string,
-  client = defaultClient,
+  client: SupabaseClient,
 ): Promise<TaxSettings | null> {
   const { data, error } = await client
     .from('tax_settings')
@@ -19,7 +17,7 @@ export async function getTaxSettings(
 
 export async function updateTaxSettings(
   settings: Omit<TaxSettings, 'updated_at'>,
-  client = defaultClient,
+  client: SupabaseClient,
 ): Promise<TaxSettings> {
   const { data, error } = await client
     .from('tax_settings')
@@ -39,7 +37,7 @@ export async function updateTaxSettings(
 
 export async function getContractDeductions(
   contractId: string,
-  client = defaultClient,
+  client: SupabaseClient,
 ): Promise<ContractDeduction[]> {
   const { data, error } = await client
     .from('contract_deductions')
@@ -54,7 +52,7 @@ export async function getContractDeductions(
 export async function saveContractDeductions(
   contractId: string,
   deductions: Omit<ContractDeduction, 'id' | 'contract_id' | 'created_at'>[],
-  client = defaultClient,
+  client: SupabaseClient,
 ): Promise<ContractDeduction[]> {
   // 1. Eliminar deducciones anteriores
   const { error: deleteError } = await client

@@ -1,13 +1,15 @@
-import { createClient } from '@/utils/supabase/client';
+import type { SupabaseClient } from '@supabase/supabase-js';
 import { Profile, UserRole } from '@/types/schema';
 
-const defaultClient = createClient();
+/**
+ * Servicios de autenticación. El cliente de Supabase se inyecta siempre:
+ * - En componentes de cliente: `createClient()` de `@/utils/supabase/client` (vía hook `useSupabaseBrowser`).
+ * - En Server Components / acciones: `await createClient()` de `@/utils/supabase/server`.
+ * Esto permite usar los servicios tanto en navegador como en servidor (SSR) y facilita las pruebas.
+ */
 
-export async function login(email: string, password: string, client = defaultClient) {
-  const { data, error } = await client.auth.signInWithPassword({
-    email,
-    password,
-  });
+export async function login(email: string, password: string, client: SupabaseClient) {
+  const { data, error } = await client.auth.signInWithPassword({ email, password });
   if (error) throw new Error(error.message);
   return data;
 }
@@ -16,40 +18,33 @@ export async function registro(
   email: string,
   password: string,
   fullName: string,
-  role: UserRole = 'director',
-  client = defaultClient,
+  role: UserRole,
+  client: SupabaseClient,
 ) {
-  // 1. Registro de usuario en Supabase Auth
   const { data, error } = await client.auth.signUp({
     email,
     password,
-    options: {
-      data: {
-        full_name: fullName,
-        role: role,
-      },
-    },
+    options: { data: { full_name: fullName, role } },
   });
 
   if (error) throw new Error(error.message);
   if (!data.user) throw new Error('No se pudo crear el usuario.');
-
   return data;
 }
 
-export async function logout(client = defaultClient) {
+export async function logout(client: SupabaseClient) {
   const { error } = await client.auth.signOut();
   if (error) throw new Error(error.message);
 }
 
-export async function getCurrentUser(client = defaultClient) {
+export async function getCurrentUser(client: SupabaseClient) {
   const {
     data: { user },
   } = await client.auth.getUser();
   return user;
 }
 
-export async function getCurrentProfile(client = defaultClient): Promise<Profile | null> {
+export async function getCurrentProfile(client: SupabaseClient): Promise<Profile | null> {
   const user = await getCurrentUser(client);
   if (!user) return null;
 
