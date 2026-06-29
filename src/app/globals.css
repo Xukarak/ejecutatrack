@@ -45,8 +45,8 @@
   --color-status-liquidado-bg: var(--color-status-liquidado-bg);
   --color-status-liquidado-text: var(--color-status-liquidado-text);
 
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: 'Inter Variable', system-ui, -apple-system, sans-serif;
+  --font-mono: ui-monospace, 'SF Mono', Menlo, monospace;
 }
 
 body {

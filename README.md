@@ -8,12 +8,12 @@ EjecutaTrack es una aplicación profesional orientada al control técnico, finan
 
 El proyecto está diseñado bajo un enfoque moderno, tipado y de alto rendimiento:
 
-* **Frontend:** [Next.js](https://nextjs.org/) (React framework, App Router)
-* **Lenguaje:** [TypeScript](https://www.typescriptlang.org/) (Tipado estático y robustez)
-* **Estilos:** [Tailwind CSS](https://tailwindcss.com/) (Diseño responsivo y ágil)
-* **Base de Datos & Autenticación:** [Supabase](https://supabase.com/) / PostgreSQL (Backend-as-a-Service, base de datos relacional y autenticación segura)
-* **Testing:** [Vitest](https://vitest.dev/) (Unitario y de componentes), [Playwright](https://playwright.dev/) (Pruebas End-to-End)
-* **Calidad de Código:** ESLint, Prettier y Husky (Pre-commit hooks)
+- **Frontend:** [Next.js](https://nextjs.org/) (React framework, App Router)
+- **Lenguaje:** [TypeScript](https://www.typescriptlang.org/) (Tipado estático y robustez)
+- **Estilos:** [Tailwind CSS](https://tailwindcss.com/) (Diseño responsivo y ágil)
+- **Base de Datos & Autenticación:** [Supabase](https://supabase.com/) / PostgreSQL (Backend-as-a-Service, base de datos relacional y autenticación segura)
+- **Testing:** [Vitest](https://vitest.dev/) (Unitario y de componentes), [Playwright](https://playwright.dev/) (Pruebas End-to-End)
+- **Calidad de Código:** ESLint, Prettier y Husky (Pre-commit hooks)
 
 ---
 
@@ -55,6 +55,7 @@ Para mantener la estabilidad del código, se sigue una rama estructurada de Git:
 4. **`bug/descripcion-error`**: Rama dedicada a solucionar bugs específicos identificados en la rama de integración.
 
 ### Ciclo de Desarrollo de una Tarea (Definition of Ready a Done)
+
 1. Se asigna una **Issue** detallada en GitHub con criterios de aceptación claros.
 2. Se crea una rama local partiendo de `develop`: `git checkout -b feature/mi-tarea`.
 3. Se desarrolla la lógica implementando **especificaciones funcionales (SDD)** y pruebas críticas.
@@ -64,15 +65,30 @@ Para mantener la estabilidad del código, se sigue una rama estructurada de Git:
 
 ---
 
-## 🚀 Configuración del Entorno de Desarrollo (Próximamente)
+## 🚀 Configuración del Entorno de Desarrollo
 
 ### Prerrequisitos
-* Node.js (v18 o superior)
-* npm o pnpm
 
-### Pasos iniciales (Una vez configurado el proyecto base)
+- Node.js (v18 o superior; el proyecto se prueba con v22).
+- npm.
+
+### Pasos iniciales
+
 1. Clonar el repositorio.
-2. Ejecutar `npm install` para instalar dependencias.
-3. Crear un archivo `.env.local` con las credenciales de Supabase (ver `ARCHITECTURE.md` para más información).
+2. Ejecutar `npm install` para instalar dependencias (configura Husky automáticamente vía `prepare`).
+3. Copiar `.env.example` a `.env.local` y completar las credenciales de Supabase a partir del Hito 1 (ver `ARCHITECTURE.md`).
 4. Correr el servidor de desarrollo local mediante `npm run dev`.
-5. Ejecutar los tests con `npm run test`.
+5. Ejecutar los tests con `npm run test` (watch) o `npm run test:run` (una vez).
+
+### Scripts disponibles
+
+- `npm run dev` — servidor de desarrollo.
+- `npm run build` — build de producción.
+- `npm run lint` — ESLint.
+- `npm run format` / `npm run format:check` — Prettier (escribir / verificar).
+- `npm run test` / `npm run test:run` — Vitest.
+
+### Calidad automática
+
+- **Pre-commit (Husky + lint-staged):** antes de cada commit se corren ESLint y Prettier sobre los archivos modificados.
+- **Integración Continua (GitHub Actions):** cada PR/push a `develop` o `main` ejecuta lint + format:check + tests + build (ver `.github/workflows/ci.yml` y `TEST_STRATEGY.md`).

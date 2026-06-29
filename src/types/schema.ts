@@ -1,0 +1,79 @@
+export type UserRole = 'director' | 'residente' | 'interventor' | 'contratista';
+
+export type ContractStatus = 'planificacion' | 'ejecucion' | 'suspendido' | 'liquidado';
+
+export type DeductionBase = 'valor_ejecutado' | 'utilidad';
+
+export interface Profile {
+  id: string;
+  email: string;
+  full_name: string;
+  role: UserRole;
+  created_at?: string;
+  updated_at?: string;
+}
+
+export interface Contract {
+  id: string;
+  user_id: string; // Creador del contrato
+  name: string;
+  code: string;
+  client: string;
+  initial_value: number;
+  start_date: string;
+  end_date: string;
+  status: ContractStatus;
+  location?: string | null;
+  observations?: string | null;
+  created_at?: string;
+  updated_at?: string;
+}
+
+export interface ContractMember {
+  id: string;
+  contract_id: string;
+  user_id: string;
+  role: UserRole;
+  invited_by?: string | null;
+  created_at?: string;
+}
+
+export interface ContractItem {
+  id: string;
+  contract_id: string;
+  chapter: string;
+  code: string;
+  description: string;
+  unit: string;
+  quantity: number;
+  unit_value: number;
+  total_value?: number;
+  created_at?: string;
+}
+
+export interface ScheduleEntry {
+  id: string;
+  item_id: string;
+  period_start: string;
+  period_end: string;
+  planned_quantity: number;
+  created_at?: string;
+}
+
+export interface TaxSettings {
+  contract_id: string;
+  iva_pct: number;
+  aiu_administracion_pct: number;
+  aiu_imprevistos_pct: number;
+  aiu_utilidad_pct: number;
+  updated_at?: string;
+}
+
+export interface ContractDeduction {
+  id: string;
+  contract_id: string;
+  name: string;
+  percentage: number;
+  base: DeductionBase;
+  created_at?: string;
+}
