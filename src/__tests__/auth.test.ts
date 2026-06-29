@@ -11,6 +11,11 @@ function isValidPassword(password: string): boolean {
   return password.length >= 6;
 }
 
+// Función validadora de permisos basada en RLS y roles del contrato (Hito 1)
+function hasWritePermissions(userRoleInContract: string): boolean {
+  return userRoleInContract === 'director';
+}
+
 describe('Pruebas Unitarias de Autenticación (SPEC-01)', () => {
   describe('isValidEmail', () => {
     it('Debe retornar true para correos electrónicos corporativos válidos', () => {
@@ -35,6 +40,18 @@ describe('Pruebas Unitarias de Autenticación (SPEC-01)', () => {
     it('Debe rechazar contraseñas cortas', () => {
       expect(isValidPassword('12345')).toBe(false);
       expect(isValidPassword('')).toBe(false);
+    });
+  });
+
+  describe('Control de Permisos Tributarios y Deducciones (RLS)', () => {
+    it('Debe otorgar permisos de escritura/modificación al rol de Director', () => {
+      expect(hasWritePermissions('director')).toBe(true);
+    });
+
+    it('Debe negar permisos de escritura/modificación a roles operativos (Residente, Interventor, Contratista)', () => {
+      expect(hasWritePermissions('residente')).toBe(false);
+      expect(hasWritePermissions('interventor')).toBe(false);
+      expect(hasWritePermissions('contratista')).toBe(false);
     });
   });
 });

@@ -4,14 +4,26 @@ import React, { useEffect, useState } from 'react';
 import { useRouter, useParams } from 'next/navigation';
 import Link from 'next/link';
 import Navbar from '@/components/layout/Navbar';
-import { getContractById } from '@/services/contracts';
+import {
+  getContractById,
+  getContractMembers,
+  inviteContractMember,
+  removeContractMember,
+} from '@/services/contracts';
+import { getCurrentUser } from '@/services/auth';
 import {
   getTaxSettings,
   updateTaxSettings,
   getContractDeductions,
   saveContractDeductions,
 } from '@/services/taxes';
-import { Contract, ContractDeduction, DeductionBase } from '@/types/schema';
+import {
+  Contract,
+  ContractDeduction,
+  DeductionBase,
+  ContractMember,
+  UserRole,
+} from '@/types/schema';
 
 type DeductionInput = Omit<ContractDeduction, 'id' | 'contract_id' | 'created_at'> & {
   tempId: string;
@@ -31,6 +43,16 @@ export default function ConfiguracionContratoPage() {
 
   // Estados de Deducciones de Lista
   const [deductions, setDeductions] = useState<DeductionInput[]>([]);
+
+  // Estados de Colaboradores / Miembros
+  const [members, setMembers] = useState<ContractMember[]>([]);
+  const [isDirector, setIsDirector] = useState(false);
+  const [currentUserId, setCurrentUserId] = useState<string | null>(null);
+
+  // Estados de Formulario de Invitación
+  const [inviteEmail, setInviteEmail] = useState('');
+  const [inviteRole, setInviteRole] = useState<UserRole>('residente');
+  const [inviteLoading, setInviteLoading] = useState(false);
 
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -64,9 +86,21 @@ export default function ConfiguracionContratoPage() {
             name: d.name,
             percentage: d.percentage,
             base: d.base,
-            tempId: d.id, // Mapeamos el ID real como tempId para operar en la lista
+            tempId: d.id,
           })),
         );
+
+        // Cargar Colaboradores / Miembros
+        const membersList = await getContractMembers(id);
+        setMembers(membersList);
+
+        // Identificar usuario actual y su rol en el contrato
+        const user = await getCurrentUser();
+        if (user) {
+          setCurrentUserId(user.id);
+          const currentMember = membersList.find((m) => m.user_id === user.id);
+          setIsDirector(currentMember?.role === 'director');
+        }
       } catch (err: unknown) {
         setError(
           err instanceof Error
@@ -92,6 +126,36 @@ export default function ConfiguracionContratoPage() {
 
   const handleRemoveDeduction = (tempId: string) => {
     setDeductions(deductions.filter((d) => d.tempId !== tempId));
+  };
+
+  const handleInviteMember = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!inviteEmail.trim()) return;
+    setInviteLoading(true);
+    setError(null);
+    try {
+      await inviteContractMember(id, inviteEmail, inviteRole);
+      const list = await getContractMembers(id);
+      setMembers(list);
+      setInviteEmail('');
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : 'Error al invitar al colaborador.');
+    } finally {
+      setInviteLoading(false);
+    }
+  };
+
+  const handleRemoveMember = async (memberId: string) => {
+    if (!window.confirm('¿Estás seguro de que deseas revocar el acceso a este colaborador?'))
+      return;
+    setError(null);
+    try {
+      await removeContractMember(memberId);
+      const list = await getContractMembers(id);
+      setMembers(list);
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : 'Error al remover al colaborador.');
+    }
   };
 
   const handleDeductionChange = (
@@ -269,10 +333,10 @@ export default function ConfiguracionContratoPage() {
                     min="0"
                     max="100"
                     required
-                    className="bg-neutral-900 border border-neutral-800 focus:border-primary focus:ring-1 focus:ring-primary text-white rounded-lg px-3 py-2 outline-none w-full transition-all duration-200 text-sm"
+                    className="bg-neutral-900 border border-neutral-800 focus:border-primary focus:ring-1 focus:ring-primary text-white rounded-lg px-3 py-2 outline-none w-full transition-all duration-200 text-sm disabled:opacity-50"
                     value={adminPct}
                     onChange={(e) => setAdminPct(e.target.value)}
-                    disabled={saving}
+                    disabled={saving || !isDirector}
                   />
                 </div>
 
@@ -287,10 +351,10 @@ export default function ConfiguracionContratoPage() {
                     min="0"
                     max="100"
                     required
-                    className="bg-neutral-900 border border-neutral-800 focus:border-primary focus:ring-1 focus:ring-primary text-white rounded-lg px-3 py-2 outline-none w-full transition-all duration-200 text-sm"
+                    className="bg-neutral-900 border border-neutral-800 focus:border-primary focus:ring-1 focus:ring-primary text-white rounded-lg px-3 py-2 outline-none w-full transition-all duration-200 text-sm disabled:opacity-50"
                     value={imprevistosPct}
                     onChange={(e) => setImprevistosPct(e.target.value)}
-                    disabled={saving}
+                    disabled={saving || !isDirector}
                   />
                 </div>
 
@@ -305,10 +369,10 @@ export default function ConfiguracionContratoPage() {
                     min="0"
                     max="100"
                     required
-                    className="bg-neutral-900 border border-neutral-800 focus:border-primary focus:ring-1 focus:ring-primary text-white rounded-lg px-3 py-2 outline-none w-full transition-all duration-200 text-sm"
+                    className="bg-neutral-900 border border-neutral-800 focus:border-primary focus:ring-1 focus:ring-primary text-white rounded-lg px-3 py-2 outline-none w-full transition-all duration-200 text-sm disabled:opacity-50"
                     value={utilidadPct}
                     onChange={(e) => setUtilidadPct(e.target.value)}
-                    disabled={saving}
+                    disabled={saving || !isDirector}
                   />
                 </div>
 
@@ -319,14 +383,14 @@ export default function ConfiguracionContratoPage() {
                   </label>
                   <input
                     type="number"
-                    step="0.01;0.1"
+                    step="0.01"
                     min="0"
                     max="100"
                     required
-                    className="bg-neutral-900 border border-neutral-800 focus:border-primary focus:ring-1 focus:ring-primary text-white rounded-lg px-3 py-2 outline-none w-full transition-all duration-200 text-sm"
+                    className="bg-neutral-900 border border-neutral-800 focus:border-primary focus:ring-1 focus:ring-primary text-white rounded-lg px-3 py-2 outline-none w-full transition-all duration-200 text-sm disabled:opacity-50"
                     value={ivaPct}
                     onChange={(e) => setIvaPct(e.target.value)}
-                    disabled={saving}
+                    disabled={saving || !isDirector}
                   />
                 </div>
               </div>
@@ -340,8 +404,8 @@ export default function ConfiguracionContratoPage() {
                   <button
                     type="button"
                     onClick={handleAddDeduction}
-                    disabled={saving}
-                    className="text-xs text-primary border border-primary/20 hover:border-primary bg-primary/5 hover:bg-primary/10 px-2.5 py-1.5 rounded-lg transition-all cursor-pointer font-semibold"
+                    disabled={saving || !isDirector}
+                    className="text-xs text-primary border border-primary/20 hover:border-primary bg-primary/5 hover:bg-primary/10 px-2.5 py-1.5 rounded-lg transition-all cursor-pointer font-semibold disabled:opacity-40 disabled:cursor-not-allowed"
                   >
                     + Agregar Deducción
                   </button>
@@ -350,9 +414,13 @@ export default function ConfiguracionContratoPage() {
                 {deductions.length === 0 ? (
                   <div className="py-8 text-center text-sm text-neutral-500 border border-dashed border-neutral-800 rounded-xl bg-neutral-950/20">
                     No has configurado deducciones variables para este contrato.
-                    <br />
-                    Puedes agregar estampillas, retenciones, etc. haciendo clic en el botón
-                    superior.
+                    {isDirector && (
+                      <>
+                        <br />
+                        Puedes agregar estampillas, retenciones, etc. haciendo clic en el botón
+                        superior.
+                      </>
+                    )}
                   </div>
                 ) : (
                   <div className="flex flex-col gap-4">
@@ -370,12 +438,12 @@ export default function ConfiguracionContratoPage() {
                             type="text"
                             required
                             placeholder="Ej: Retención en la fuente"
-                            className="bg-neutral-900 border border-neutral-800 focus:border-primary text-white rounded-lg px-3 py-1.5 outline-none w-full text-sm"
+                            className="bg-neutral-900 border border-neutral-800 focus:border-primary text-white rounded-lg px-3 py-1.5 outline-none w-full text-sm disabled:opacity-50"
                             value={d.name}
                             onChange={(e) =>
                               handleDeductionChange(d.tempId, 'name', e.target.value)
                             }
-                            disabled={saving}
+                            disabled={saving || !isDirector}
                           />
                         </div>
 
@@ -391,12 +459,12 @@ export default function ConfiguracionContratoPage() {
                             max="100"
                             required
                             placeholder="2.5"
-                            className="bg-neutral-900 border border-neutral-800 focus:border-primary text-white rounded-lg px-3 py-1.5 outline-none w-full text-sm"
+                            className="bg-neutral-900 border border-neutral-800 focus:border-primary text-white rounded-lg px-3 py-1.5 outline-none w-full text-sm disabled:opacity-50"
                             value={d.percentage}
                             onChange={(e) =>
                               handleDeductionChange(d.tempId, 'percentage', e.target.value)
                             }
-                            disabled={saving}
+                            disabled={saving || !isDirector}
                           />
                         </div>
 
@@ -406,7 +474,7 @@ export default function ConfiguracionContratoPage() {
                             Base de Cálculo
                           </label>
                           <select
-                            className="bg-neutral-900 border border-neutral-800 focus:border-primary text-white rounded-lg px-3 py-1.5 outline-none w-full text-sm"
+                            className="bg-neutral-900 border border-neutral-800 focus:border-primary text-white rounded-lg px-3 py-1.5 outline-none w-full text-sm disabled:opacity-50"
                             value={d.base}
                             onChange={(e) =>
                               handleDeductionChange(
@@ -415,7 +483,7 @@ export default function ConfiguracionContratoPage() {
                                 e.target.value as DeductionBase,
                               )
                             }
-                            disabled={saving}
+                            disabled={saving || !isDirector}
                           >
                             <option value="valor_ejecutado">Valor Ejecutado</option>
                             <option value="utilidad">Utilidad AIU</option>
@@ -426,8 +494,8 @@ export default function ConfiguracionContratoPage() {
                         <button
                           type="button"
                           onClick={() => handleRemoveDeduction(d.tempId)}
-                          disabled={saving}
-                          className="mt-3 md:mt-4 text-red-500 hover:text-red-400 hover:bg-red-500/10 p-1.5 rounded-lg transition-all cursor-pointer self-end md:self-auto border border-transparent hover:border-red-500/20"
+                          disabled={saving || !isDirector}
+                          className="mt-3 md:mt-4 text-red-500 hover:text-red-400 hover:bg-red-500/10 p-1.5 rounded-lg transition-all cursor-pointer self-end md:self-auto border border-transparent hover:border-red-500/20 disabled:opacity-30 disabled:cursor-not-allowed"
                           title="Eliminar deducción"
                         >
                           <svg
@@ -460,39 +528,171 @@ export default function ConfiguracionContratoPage() {
                 className="bg-neutral-800 text-neutral-200 hover:bg-neutral-700 font-semibold px-5 py-2.5 rounded-lg transition-all text-sm cursor-pointer border border-neutral-700 disabled:opacity-50"
                 disabled={saving}
               >
-                Cancelar
+                {isDirector ? 'Cancelar' : 'Volver'}
               </button>
 
-              <button
-                type="submit"
-                disabled={saving}
-                className="bg-primary text-primary-foreground hover:bg-primary-hover font-semibold px-5 py-2.5 rounded-lg flex items-center gap-2 transition-all text-sm cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed shadow-lg"
-              >
-                {saving ? (
-                  'Guardando...'
-                ) : (
-                  <>
-                    <svg
-                      xmlns="http://www.w3.org/2000/svg"
-                      fill="none"
-                      viewBox="0 0 24 24"
-                      strokeWidth="2.5"
-                      stroke="currentColor"
-                      className="w-4 h-4"
-                    >
-                      <path
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        d="M4.5 12.75l6 6 9-13.5"
-                      />
-                    </svg>
-                    Guardar Configuración
-                  </>
-                )}
-              </button>
+              {isDirector && (
+                <button
+                  type="submit"
+                  disabled={saving}
+                  className="bg-primary text-primary-foreground hover:bg-primary-hover font-semibold px-5 py-2.5 rounded-lg flex items-center gap-2 transition-all text-sm cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed shadow-lg"
+                >
+                  {saving ? (
+                    'Guardando...'
+                  ) : (
+                    <>
+                      <svg
+                        xmlns="http://www.w3.org/2000/svg"
+                        fill="none"
+                        viewBox="0 0 24 24"
+                        strokeWidth="2.5"
+                        stroke="currentColor"
+                        className="w-4 h-4"
+                      >
+                        <path
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          d="M4.5 12.75l6 6 9-13.5"
+                        />
+                      </svg>
+                      Guardar Configuración
+                    </>
+                  )}
+                </button>
+              )}
             </div>
           </form>
         )}
+
+        {/* Panel de Colaboradores (Membresía) */}
+        <div className="mt-12 bg-surface border border-neutral-800 rounded-xl p-6 shadow-lg">
+          <h2 className="text-base font-semibold text-white border-b border-neutral-800 pb-3 mb-6 flex items-center gap-2">
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              fill="none"
+              viewBox="0 0 24 24"
+              strokeWidth="2"
+              stroke="currentColor"
+              className="w-4 h-4 text-primary"
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                d="M15 19.128a9.38 9.38 0 002.625.372 9.337 9.337 0 004.121-.952 4.125 4.125 0 00-7.533-2.493M15 19.128v-.003c0-1.113-.285-2.16-.786-3.07M15 19.128v.106A12.318 12.318 0 018.624 21c-2.331 0-4.512-.645-6.374-1.766l-.001-.109a6.375 6.375 0 0111.964-3.07M12 6.375a3.375 3.375 0 11-6.75 0 3.375 3.375 0 016.75 0zm8.25 2.25a2.625 2.625 0 11-5.25 0 2.625 2.625 0 015.25 0z"
+              />
+            </svg>
+            Gestión de Colaboradores
+          </h2>
+
+          {/* Listado de Miembros */}
+          <div className="overflow-x-auto rounded-lg border border-neutral-800 bg-neutral-950/20">
+            <table className="w-full text-sm text-left text-neutral-450">
+              <thead className="text-xs uppercase bg-neutral-900/60 text-neutral-400 border-b border-neutral-800 font-semibold tracking-wider">
+                <tr>
+                  <th scope="col" className="px-6 py-3.5">
+                    ID del Miembro
+                  </th>
+                  <th scope="col" className="px-6 py-3.5">
+                    Rol
+                  </th>
+                  <th scope="col" className="px-6 py-3.5 text-right">
+                    Acciones
+                  </th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-neutral-800/50">
+                {members.map((member) => (
+                  <tr key={member.id} className="hover:bg-neutral-900/20 transition-colors">
+                    <td className="px-6 py-4 text-white font-medium">
+                      <div className="flex flex-col gap-0.5">
+                        <span>{member.user_id}</span>
+                        {member.user_id === currentUserId && (
+                          <span className="text-[10px] text-primary font-bold">(Tú)</span>
+                        )}
+                      </div>
+                    </td>
+                    <td className="px-6 py-4 capitalize text-neutral-300 font-medium">
+                      {member.role}
+                    </td>
+                    <td className="px-6 py-4 text-right">
+                      {isDirector && member.user_id !== currentUserId && (
+                        <button
+                          onClick={() => handleRemoveMember(member.id)}
+                          className="text-xs text-red-500 hover:text-red-400 bg-red-500/5 hover:bg-red-500/10 border border-red-500/10 hover:border-red-500/30 px-2.5 py-1.5 rounded-lg transition-all cursor-pointer font-semibold"
+                        >
+                          Revocar Acceso
+                        </button>
+                      )}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+
+          {/* Formulario de Invitación (Solo Directores) */}
+          {isDirector && (
+            <form
+              onSubmit={handleInviteMember}
+              className="mt-8 pt-6 border-t border-neutral-800 flex flex-col md:flex-row md:items-end gap-4 bg-neutral-950/40 p-5 rounded-xl border border-neutral-850"
+            >
+              <div className="flex-1">
+                <h3 className="text-sm font-semibold text-white mb-1">Invitar nuevo colaborador</h3>
+                <p className="text-xs text-neutral-400 mb-4">
+                  El colaborador ya debe tener una cuenta registrada con este correo en la app.
+                </p>
+
+                <div className="flex flex-col md:flex-row gap-4">
+                  <div className="flex-1">
+                    <label
+                      htmlFor="inviteEmail"
+                      className="block text-xs font-medium text-neutral-300 mb-1.5"
+                    >
+                      Correo Electrónico *
+                    </label>
+                    <input
+                      id="inviteEmail"
+                      type="email"
+                      required
+                      placeholder="residente@constructora.com"
+                      className="bg-neutral-900 border border-neutral-800 focus:border-primary text-white placeholder-neutral-500 rounded-lg px-3 py-2 outline-none w-full text-sm"
+                      value={inviteEmail}
+                      onChange={(e) => setInviteEmail(e.target.value)}
+                      disabled={inviteLoading}
+                    />
+                  </div>
+                  <div className="w-full md:w-48">
+                    <label
+                      htmlFor="inviteRole"
+                      className="block text-xs font-medium text-neutral-300 mb-1.5"
+                    >
+                      Rol asignado
+                    </label>
+                    <select
+                      id="inviteRole"
+                      className="bg-neutral-900 border border-neutral-800 focus:border-primary text-white rounded-lg px-3 py-2 outline-none w-full text-sm"
+                      value={inviteRole}
+                      onChange={(e) => setInviteRole(e.target.value as UserRole)}
+                      disabled={inviteLoading}
+                    >
+                      <option value="residente">Ingeniero Residente</option>
+                      <option value="interventor">Interventor</option>
+                      <option value="contratista">Contratista</option>
+                    </select>
+                  </div>
+                </div>
+              </div>
+
+              <button
+                type="submit"
+                disabled={inviteLoading || !inviteEmail}
+                className="bg-primary text-primary-foreground hover:bg-primary-hover font-semibold px-4 py-2 rounded-lg flex items-center justify-center gap-1.5 transition-all text-sm cursor-pointer disabled:opacity-50 h-10 w-full md:w-auto shrink-0 shadow-lg"
+              >
+                {inviteLoading ? 'Invitando...' : 'Invitar'}
+              </button>
+            </form>
+          )}
+        </div>
       </main>
     </div>
   );

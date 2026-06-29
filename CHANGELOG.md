@@ -26,6 +26,11 @@ Todos los cambios notables en este proyecto serán documentados en este archivo.
 - **Calidad local:** Husky + lint-staged en pre-commit (ESLint/Prettier sobre archivos modificados).
 - **Entorno:** se agregó `.env.example` (variables de Supabase) y se ajustó `.gitignore` para versionarlo.
 
+### Base de Datos (Preparación Hito 1)
+
+- **Migración inicial:** se agregó `supabase/migrations/20260629120000_init_ejecutatrack.sql` con las 11 tablas del modelo, RLS por membresía (funciones `SECURITY DEFINER` anti-recursión), triggers (`handle_new_user`, `handle_new_contract`, `updated_at`), grants e índices.
+- **Guía de setup:** `supabase/README.md` con los pasos para crear el proyecto, aplicar el esquema (SQL Editor o CLI), configurar Auth, conectar `.env.local` y verificar.
+
 ### Añadido
 
 - **Bases de Producto:** Creación de documentos conceptuales de negocio: `VISION.md`, `PRODUCT_REQUIREMENTS.md`, `ROADMAP.md` y `DESIGN_SYSTEM.md` (Sistema de Diseño).

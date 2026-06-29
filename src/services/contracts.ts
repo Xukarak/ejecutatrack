@@ -95,3 +95,12 @@ export async function inviteContractMember(
   if (memberError) throw new Error(memberError.message);
   return member as ContractMember;
 }
+
+export async function removeContractMember(
+  memberId: string,
+  client = defaultClient,
+): Promise<void> {
+  const { error } = await client.from('contract_members').delete().eq('id', memberId);
+
+  if (error) throw new Error(error.message);
+}
