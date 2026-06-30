@@ -22,6 +22,7 @@ import {
 import { useSupabaseBrowser } from '@/hooks/useSupabaseBrowser';
 import { logout } from '@/services/auth';
 import type { Profile } from '@/types/schema';
+import ThemeToggle from '@/components/layout/ThemeToggle';
 
 type NavLink = {
   href?: string;
@@ -86,11 +87,11 @@ export default function AppShell({
           <div
             key={item.label}
             title="Próximamente"
-            className={`${base} text-neutral-600 cursor-not-allowed`}
+            className={`${base} text-subtle cursor-not-allowed`}
           >
             <Icon className="h-4 w-4 flex-none" />
             {expanded && <span className="truncate">{item.label}</span>}
-            {expanded && <span className="ml-auto text-[10px] text-neutral-700">pronto</span>}
+            {expanded && <span className="ml-auto text-[10px] text-subtle">pronto</span>}
           </div>
         );
       }
@@ -104,7 +105,7 @@ export default function AppShell({
           className={`${base} ${
             active
               ? 'bg-primary/10 text-primary'
-              : 'text-neutral-400 hover:bg-surface-hover hover:text-white'
+              : 'text-muted hover:bg-surface-hover hover:text-foreground'
           }`}
         >
           <Icon className="h-4 w-4 flex-none" />
@@ -115,7 +116,7 @@ export default function AppShell({
 
   const sidebarContent = (expanded: boolean) => (
     <div className="flex h-full flex-col">
-      <div className="flex h-14 items-center gap-2 px-4 border-b border-neutral-800">
+      <div className="flex h-14 items-center gap-2 px-4 border-b border-border">
         {expanded ? (
           <span className="text-lg font-semibold tracking-tight">
             Ejecuta<span className="text-primary">Track</span>
@@ -131,34 +132,34 @@ export default function AppShell({
         {contractNav.length > 0 && (
           <>
             {expanded && (
-              <div className="mt-4 mb-1 px-3 text-[11px] uppercase tracking-wider text-neutral-600">
+              <div className="mt-4 mb-1 px-3 text-[11px] uppercase tracking-wider text-subtle">
                 Contrato
               </div>
             )}
-            {!expanded && <div className="my-2 border-t border-neutral-800" />}
+            {!expanded && <div className="my-2 border-t border-border" />}
             {renderNav(contractNav, expanded)}
           </>
         )}
       </nav>
 
-      <div className="border-t border-neutral-800 p-3">
+      <div className="border-t border-border p-3">
         <div className="flex items-center gap-3">
-          <div className="flex h-8 w-8 flex-none items-center justify-center rounded-full bg-neutral-800 text-sm font-medium text-white">
+          <div className="flex h-8 w-8 flex-none items-center justify-center rounded-full bg-surface-hover text-sm font-medium text-foreground">
             {profile ? profile.full_name.charAt(0).toUpperCase() : 'U'}
           </div>
           {expanded && (
             <div className="min-w-0 flex-1">
-              <div className="truncate text-sm text-white">{profile?.full_name ?? 'Usuario'}</div>
-              <div className="truncate text-xs capitalize text-neutral-500">
-                {profile?.role ?? ''}
+              <div className="truncate text-sm text-foreground">
+                {profile?.full_name ?? 'Usuario'}
               </div>
+              <div className="truncate text-xs capitalize text-subtle">{profile?.role ?? ''}</div>
             </div>
           )}
           {expanded && (
             <button
               onClick={handleLogout}
               title="Cerrar sesión"
-              className="flex-none rounded-lg p-2 text-neutral-400 hover:bg-surface-hover hover:text-white transition-colors cursor-pointer"
+              className="flex-none rounded-lg p-2 text-muted hover:bg-surface-hover hover:text-foreground transition-colors cursor-pointer"
             >
               <LogOut className="h-4 w-4" />
             </button>
@@ -169,10 +170,10 @@ export default function AppShell({
   );
 
   return (
-    <div className="flex min-h-screen bg-background text-white">
+    <div className="flex min-h-screen bg-background text-foreground">
       {/* Sidebar — desktop */}
       <aside
-        className={`hidden md:flex flex-col flex-none border-r border-neutral-800 bg-[#101113] transition-all duration-200 ${
+        className={`hidden md:flex flex-col flex-none border-r border-border bg-sidebar transition-all duration-200 ${
           collapsed ? 'w-16' : 'w-60'
         }`}
       >
@@ -187,11 +188,11 @@ export default function AppShell({
             onClick={() => setMobileOpen(false)}
             aria-hidden="true"
           />
-          <aside className="absolute left-0 top-0 h-full w-64 border-r border-neutral-800 bg-[#101113]">
+          <aside className="absolute left-0 top-0 h-full w-64 border-r border-border bg-sidebar">
             <div className="absolute right-2 top-3">
               <button
                 onClick={() => setMobileOpen(false)}
-                className="rounded-lg p-1.5 text-neutral-400 hover:text-white cursor-pointer"
+                className="rounded-lg p-1.5 text-muted hover:text-foreground cursor-pointer"
                 aria-label="Cerrar menú"
               >
                 <X className="h-5 w-5" />
@@ -204,12 +205,12 @@ export default function AppShell({
 
       {/* Columna principal */}
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="flex h-14 flex-none items-center justify-between gap-3 border-b border-neutral-800 px-4">
+        <header className="flex h-14 flex-none items-center justify-between gap-3 border-b border-border px-4">
           <div className="flex items-center gap-2">
             {/* Botón menú móvil */}
             <button
               onClick={() => setMobileOpen(true)}
-              className="md:hidden rounded-lg p-2 text-neutral-400 hover:bg-surface-hover hover:text-white cursor-pointer"
+              className="md:hidden rounded-lg p-2 text-muted hover:bg-surface-hover hover:text-foreground cursor-pointer"
               aria-label="Abrir menú"
             >
               <Menu className="h-5 w-5" />
@@ -217,7 +218,7 @@ export default function AppShell({
             {/* Botón colapsar (desktop) */}
             <button
               onClick={() => setCollapsed((c) => !c)}
-              className="hidden md:inline-flex rounded-lg p-2 text-neutral-400 hover:bg-surface-hover hover:text-white cursor-pointer"
+              className="hidden md:inline-flex rounded-lg p-2 text-muted hover:bg-surface-hover hover:text-foreground cursor-pointer"
               aria-label={collapsed ? 'Expandir menú' : 'Colapsar menú'}
             >
               {collapsed ? (
@@ -228,13 +229,16 @@ export default function AppShell({
             </button>
           </div>
 
-          <Link
-            href="/contratos/nuevo"
-            className="flex items-center gap-2 rounded-lg bg-primary px-3 py-2 text-sm font-semibold text-primary-foreground hover:bg-primary-hover transition-colors"
-          >
-            <Plus className="h-4 w-4" />
-            <span className="hidden sm:inline">Nuevo contrato</span>
-          </Link>
+          <div className="flex items-center gap-2">
+            <ThemeToggle />
+            <Link
+              href="/contratos/nuevo"
+              className="flex items-center gap-2 rounded-lg bg-primary px-3 py-2 text-sm font-semibold text-primary-foreground hover:bg-primary-hover transition-colors"
+            >
+              <Plus className="h-4 w-4" />
+              <span className="hidden sm:inline">Nuevo contrato</span>
+            </Link>
+          </div>
         </header>
 
         <main className="flex-1 overflow-y-auto">{children}</main>

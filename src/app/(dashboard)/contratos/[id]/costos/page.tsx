@@ -13,6 +13,7 @@ import {
   deleteCostRecord,
 } from '@/services/costs';
 import { getCurrentUser } from '@/services/auth';
+import { suma } from '@/lib/finance';
 import { Contract, ContractItem, CostRecord, CostCategory } from '@/types/schema';
 
 export default function CostosContratoPage() {
@@ -180,9 +181,9 @@ export default function CostosContratoPage() {
     }
   };
 
-  // Calcular el Costo Real Acumulado (CRA) de los registros cargados
+  // Calcular el Costo Real Acumulado (CRA) con precisión decimal (finance.ts)
   const cra = useMemo(() => {
-    return costs.reduce((acc, curr) => acc + curr.value, 0);
+    return suma(costs.map((c) => c.value)).toNumber();
   }, [costs]);
 
   const formatCurrency = (val: number) => {
@@ -212,7 +213,7 @@ export default function CostosContratoPage() {
       {/* Enlace para volver */}
       <Link
         href="/"
-        className="text-xs text-neutral-400 hover:text-primary mb-6 flex items-center gap-1.5 transition-colors"
+        className="text-xs text-muted hover:text-primary mb-6 flex items-center gap-1.5 transition-colors"
       >
         <svg
           xmlns="http://www.w3.org/2000/svg"
@@ -233,20 +234,18 @@ export default function CostosContratoPage() {
 
       {/* Cabecera y Resumen CRA */}
       {contract && (
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 mb-8 border-b border-neutral-800 pb-6">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 mb-8 border-b border-border pb-6">
           <div>
             <h1 className="text-2xl font-bold">{contract.name}</h1>
-            <p className="text-sm text-neutral-400 mt-1">
-              Control de costos reales acumulados (CRA)
-            </p>
+            <p className="text-sm text-muted mt-1">Control de costos reales acumulados (CRA)</p>
           </div>
 
           <div className="flex flex-wrap items-center gap-4">
-            <div className="bg-surface border border-neutral-850 p-4 rounded-xl shadow-lg min-w-48">
-              <span className="text-[10px] text-neutral-500 uppercase tracking-wider block font-semibold">
+            <div className="bg-surface border border-border p-4 rounded-xl shadow-lg min-w-48">
+              <span className="text-[10px] text-subtle uppercase tracking-wider block font-semibold">
                 Costo Real Acumulado (CRA)
               </span>
-              <span className="text-lg font-bold text-white block mt-0.5">
+              <span className="text-lg font-bold text-foreground block mt-0.5">
                 {formatCurrency(cra)}
               </span>
             </div>
@@ -282,15 +281,15 @@ export default function CostosContratoPage() {
       )}
 
       {/* Panel de Filtros */}
-      <div className="bg-surface border border-neutral-800 rounded-xl p-6 shadow-lg mb-8">
-        <h3 className="text-sm font-semibold mb-4 text-white">Filtros de Búsqueda</h3>
+      <div className="bg-surface border border-border rounded-xl p-6 shadow-lg mb-8">
+        <h3 className="text-sm font-semibold mb-4 text-foreground">Filtros de Búsqueda</h3>
         <div className="grid grid-cols-1 md:grid-cols-4 gap-4 items-end">
           <div>
-            <label className="block text-xs text-neutral-400 mb-1.5 font-medium">Categoría</label>
+            <label className="block text-xs text-muted mb-1.5 font-medium">Categoría</label>
             <select
               value={filterCategory}
               onChange={(e) => setFilterCategory(e.target.value)}
-              className="bg-neutral-900 border border-neutral-800 focus:border-primary text-white rounded-lg px-3 py-2 outline-none w-full text-xs"
+              className="bg-input border border-border focus:border-primary text-foreground rounded-lg px-3 py-2 outline-none w-full text-xs"
             >
               <option value="">Todas</option>
               <option value="materiales">Materiales</option>
@@ -304,29 +303,29 @@ export default function CostosContratoPage() {
           </div>
 
           <div>
-            <label className="block text-xs text-neutral-400 mb-1.5 font-medium">Desde</label>
+            <label className="block text-xs text-muted mb-1.5 font-medium">Desde</label>
             <input
               type="date"
               value={filterStartDate}
               onChange={(e) => setFilterStartDate(e.target.value)}
-              className="bg-neutral-900 border border-neutral-800 focus:border-primary text-white rounded-lg px-3 py-2 outline-none w-full text-xs"
+              className="bg-input border border-border focus:border-primary text-foreground rounded-lg px-3 py-2 outline-none w-full text-xs"
             />
           </div>
 
           <div>
-            <label className="block text-xs text-neutral-400 mb-1.5 font-medium">Hasta</label>
+            <label className="block text-xs text-muted mb-1.5 font-medium">Hasta</label>
             <input
               type="date"
               value={filterEndDate}
               onChange={(e) => setFilterEndDate(e.target.value)}
-              className="bg-neutral-900 border border-neutral-800 focus:border-primary text-white rounded-lg px-3 py-2 outline-none w-full text-xs"
+              className="bg-input border border-border focus:border-primary text-foreground rounded-lg px-3 py-2 outline-none w-full text-xs"
             />
           </div>
 
           <div>
             <button
               onClick={handleClearFilters}
-              className="w-full bg-neutral-800 text-neutral-200 hover:bg-neutral-700 font-semibold px-4 py-2.5 rounded-lg text-xs cursor-pointer border border-neutral-700 transition-colors"
+              className="w-full bg-surface-hover text-muted hover:bg-surface-hover font-semibold px-4 py-2.5 rounded-lg text-xs cursor-pointer border border-border transition-colors"
             >
               Limpiar Filtros
             </button>
@@ -335,8 +334,8 @@ export default function CostosContratoPage() {
       </div>
 
       {/* Listado de Costos */}
-      <div className="bg-surface border border-neutral-800 rounded-xl p-6 shadow-lg">
-        <div className="flex items-center justify-between border-b border-neutral-800 pb-4 mb-6">
+      <div className="bg-surface border border-border rounded-xl p-6 shadow-lg">
+        <div className="flex items-center justify-between border-b border-border pb-4 mb-6">
           <h2 className="text-base font-semibold">Registro de Egresos</h2>
           {canEdit && (
             <button
@@ -349,9 +348,9 @@ export default function CostosContratoPage() {
         </div>
 
         {loading ? (
-          <div className="h-64 animate-pulse bg-neutral-950/20 rounded-xl" />
+          <div className="h-64 animate-pulse bg-surface rounded-xl" />
         ) : costs.length === 0 ? (
-          <div className="py-12 text-center text-sm text-neutral-500 border border-dashed border-neutral-850 rounded-xl">
+          <div className="py-12 text-center text-sm text-subtle border border-dashed border-border rounded-xl">
             No se han registrado egresos o costos reales.
             {canEdit && (
               <>
@@ -361,9 +360,9 @@ export default function CostosContratoPage() {
             )}
           </div>
         ) : (
-          <div className="overflow-x-auto rounded-lg border border-neutral-855 bg-neutral-950/25">
-            <table className="w-full text-sm text-left text-neutral-400">
-              <thead className="text-xs uppercase bg-neutral-900/60 text-neutral-400 border-b border-neutral-800 font-semibold tracking-wider">
+          <div className="overflow-x-auto rounded-lg border border-border bg-surface">
+            <table className="w-full text-sm text-left text-muted">
+              <thead className="text-xs uppercase bg-surface-hover text-muted border-b border-border font-semibold tracking-wider">
                 <tr>
                   <th scope="col" className="px-6 py-3.5">
                     Fecha
@@ -390,23 +389,23 @@ export default function CostosContratoPage() {
                   )}
                 </tr>
               </thead>
-              <tbody className="divide-y divide-neutral-800/50">
+              <tbody className="divide-y divide-border">
                 {costs.map((cost) => {
                   const associatedItem = items.find((i) => i.id === cost.item_id);
                   return (
-                    <tr key={cost.id} className="hover:bg-neutral-900/10 transition-colors">
-                      <td className="px-6 py-4 font-medium text-neutral-300">{cost.date}</td>
+                    <tr key={cost.id} className="hover:bg-surface-hover transition-colors">
+                      <td className="px-6 py-4 font-medium text-muted">{cost.date}</td>
                       <td className="px-6 py-4">
-                        <span className="bg-neutral-800 text-neutral-300 text-[10px] uppercase font-semibold px-2 py-1 rounded">
+                        <span className="bg-surface-hover text-muted text-[10px] uppercase font-semibold px-2 py-1 rounded">
                           {getCategoryLabel(cost.category)}
                         </span>
                       </td>
-                      <td className="px-6 py-4 text-neutral-200 font-medium">{cost.concept}</td>
-                      <td className="px-6 py-4 text-neutral-400">{cost.provider || 'N/A'}</td>
+                      <td className="px-6 py-4 text-muted font-medium">{cost.concept}</td>
+                      <td className="px-6 py-4 text-muted">{cost.provider || 'N/A'}</td>
                       <td className="px-6 py-4 text-center font-bold text-primary">
                         {associatedItem ? associatedItem.code : '-'}
                       </td>
-                      <td className="px-6 py-4 text-right font-bold text-white">
+                      <td className="px-6 py-4 text-right font-bold text-foreground">
                         {formatCurrency(cost.value)}
                       </td>
                       {canEdit && (
@@ -414,7 +413,7 @@ export default function CostosContratoPage() {
                           <div className="flex justify-end gap-2">
                             <button
                               onClick={() => handleOpenEditModal(cost)}
-                              className="text-xs text-neutral-400 hover:text-white bg-neutral-900 border border-neutral-800 hover:bg-neutral-800 px-2.5 py-1.5 rounded-lg transition-all cursor-pointer"
+                              className="text-xs text-muted hover:text-foreground bg-input border border-border hover:bg-surface-hover px-2.5 py-1.5 rounded-lg transition-all cursor-pointer"
                             >
                               Editar
                             </button>
@@ -439,28 +438,23 @@ export default function CostosContratoPage() {
       {/* Modal Form */}
       {showModal && (
         <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-          <div className="bg-surface border border-neutral-800 w-full max-w-lg rounded-xl shadow-2xl p-6 relative">
-            <h3 className="text-lg font-semibold text-white mb-2">
+          <div className="bg-surface border border-border w-full max-w-lg rounded-xl shadow-2xl p-6 relative">
+            <h3 className="text-lg font-semibold text-foreground mb-2">
               {editingCost ? 'Editar Registro de Costo' : 'Registrar Nuevo Costo'}
             </h3>
-            <p className="text-xs text-neutral-400 mb-6">
-              Ingresa los datos detallados del egreso.
-            </p>
+            <p className="text-xs text-muted mb-6">Ingresa los datos detallados del egreso.</p>
 
             <form onSubmit={handleSaveCost} className="space-y-4">
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label
-                    htmlFor="costDate"
-                    className="block text-xs text-neutral-300 font-medium mb-1.5"
-                  >
+                  <label htmlFor="costDate" className="block text-xs text-muted font-medium mb-1.5">
                     Fecha *
                   </label>
                   <input
                     id="costDate"
                     type="date"
                     required
-                    className="bg-neutral-900 border border-neutral-800 focus:border-primary text-white rounded-lg px-3 py-2 outline-none w-full text-sm"
+                    className="bg-input border border-border focus:border-primary text-foreground rounded-lg px-3 py-2 outline-none w-full text-sm"
                     value={costDate}
                     onChange={(e) => setCostDate(e.target.value)}
                     disabled={saving}
@@ -469,13 +463,13 @@ export default function CostosContratoPage() {
                 <div>
                   <label
                     htmlFor="costCategory"
-                    className="block text-xs text-neutral-300 font-medium mb-1.5"
+                    className="block text-xs text-muted font-medium mb-1.5"
                   >
                     Categoría *
                   </label>
                   <select
                     id="costCategory"
-                    className="bg-neutral-900 border border-neutral-800 focus:border-primary text-white rounded-lg px-3 py-2 outline-none w-full text-sm"
+                    className="bg-input border border-border focus:border-primary text-foreground rounded-lg px-3 py-2 outline-none w-full text-sm"
                     value={costCategory}
                     onChange={(e) => setCostCategory(e.target.value as CostCategory)}
                     disabled={saving}
@@ -494,7 +488,7 @@ export default function CostosContratoPage() {
               <div>
                 <label
                   htmlFor="costConcept"
-                  className="block text-xs text-neutral-300 font-medium mb-1.5"
+                  className="block text-xs text-muted font-medium mb-1.5"
                 >
                   Concepto / Detalle *
                 </label>
@@ -503,7 +497,7 @@ export default function CostosContratoPage() {
                   type="text"
                   required
                   placeholder="Ej: Compra de 50 sacos de cemento..."
-                  className="bg-neutral-900 border border-neutral-800 focus:border-primary text-white rounded-lg px-3 py-2 outline-none w-full text-sm"
+                  className="bg-input border border-border focus:border-primary text-foreground rounded-lg px-3 py-2 outline-none w-full text-sm"
                   value={costConcept}
                   onChange={(e) => setCostConcept(e.target.value)}
                   disabled={saving}
@@ -514,7 +508,7 @@ export default function CostosContratoPage() {
                 <div>
                   <label
                     htmlFor="costValue"
-                    className="block text-xs text-neutral-300 font-medium mb-1.5"
+                    className="block text-xs text-muted font-medium mb-1.5"
                   >
                     Valor (COP) *
                   </label>
@@ -523,7 +517,7 @@ export default function CostosContratoPage() {
                     type="number"
                     required
                     placeholder="1250000"
-                    className="bg-neutral-900 border border-neutral-800 focus:border-primary text-white rounded-lg px-3 py-2 outline-none w-full text-sm"
+                    className="bg-input border border-border focus:border-primary text-foreground rounded-lg px-3 py-2 outline-none w-full text-sm"
                     value={costValue}
                     onChange={(e) => setCostValue(e.target.value)}
                     disabled={saving}
@@ -532,7 +526,7 @@ export default function CostosContratoPage() {
                 <div>
                   <label
                     htmlFor="costProvider"
-                    className="block text-xs text-neutral-300 font-medium mb-1.5"
+                    className="block text-xs text-muted font-medium mb-1.5"
                   >
                     Proveedor
                   </label>
@@ -540,7 +534,7 @@ export default function CostosContratoPage() {
                     id="costProvider"
                     type="text"
                     placeholder="Ej: Cementos Argos"
-                    className="bg-neutral-900 border border-neutral-800 focus:border-primary text-white rounded-lg px-3 py-2 outline-none w-full text-sm"
+                    className="bg-input border border-border focus:border-primary text-foreground rounded-lg px-3 py-2 outline-none w-full text-sm"
                     value={costProvider}
                     onChange={(e) => setCostProvider(e.target.value)}
                     disabled={saving}
@@ -552,13 +546,13 @@ export default function CostosContratoPage() {
                 <div>
                   <label
                     htmlFor="costItemId"
-                    className="block text-xs text-neutral-300 font-medium mb-1.5"
+                    className="block text-xs text-muted font-medium mb-1.5"
                   >
                     Asociar a Ítem de Obra (Opcional)
                   </label>
                   <select
                     id="costItemId"
-                    className="bg-neutral-900 border border-neutral-800 focus:border-primary text-white rounded-lg px-3 py-2 outline-none w-full text-sm"
+                    className="bg-input border border-border focus:border-primary text-foreground rounded-lg px-3 py-2 outline-none w-full text-sm"
                     value={costItemId}
                     onChange={(e) => setCostItemId(e.target.value)}
                     disabled={saving}
@@ -574,7 +568,7 @@ export default function CostosContratoPage() {
                 <div>
                   <label
                     htmlFor="costSupportUrl"
-                    className="block text-xs text-neutral-300 font-medium mb-1.5"
+                    className="block text-xs text-muted font-medium mb-1.5"
                   >
                     Soporte (URL)
                   </label>
@@ -582,7 +576,7 @@ export default function CostosContratoPage() {
                     id="costSupportUrl"
                     type="url"
                     placeholder="Ej: https://gcs.com/soporte.pdf"
-                    className="bg-neutral-900 border border-neutral-800 focus:border-primary text-white rounded-lg px-3 py-2 outline-none w-full text-sm"
+                    className="bg-input border border-border focus:border-primary text-foreground rounded-lg px-3 py-2 outline-none w-full text-sm"
                     value={costSupportUrl}
                     onChange={(e) => setCostSupportUrl(e.target.value)}
                     disabled={saving}
@@ -593,7 +587,7 @@ export default function CostosContratoPage() {
               <div>
                 <label
                   htmlFor="costObservations"
-                  className="block text-xs text-neutral-300 font-medium mb-1.5"
+                  className="block text-xs text-muted font-medium mb-1.5"
                 >
                   Observaciones
                 </label>
@@ -601,18 +595,18 @@ export default function CostosContratoPage() {
                   id="costObservations"
                   rows={2}
                   placeholder="Comentarios adicionales..."
-                  className="bg-neutral-900 border border-neutral-800 focus:border-primary text-white rounded-lg px-3 py-2 outline-none w-full text-sm resize-none"
+                  className="bg-input border border-border focus:border-primary text-foreground rounded-lg px-3 py-2 outline-none w-full text-sm resize-none"
                   value={costObservations}
                   onChange={(e) => setCostObservations(e.target.value)}
                   disabled={saving}
                 />
               </div>
 
-              <div className="flex items-center justify-end gap-3 pt-4 border-t border-neutral-800">
+              <div className="flex items-center justify-end gap-3 pt-4 border-t border-border">
                 <button
                   type="button"
                   onClick={() => setShowModal(false)}
-                  className="bg-neutral-800 text-neutral-200 hover:bg-neutral-700 font-semibold px-4 py-2 rounded-lg text-sm cursor-pointer border border-neutral-700"
+                  className="bg-surface-hover text-muted hover:bg-surface-hover font-semibold px-4 py-2 rounded-lg text-sm cursor-pointer border border-border"
                   disabled={saving}
                 >
                   Cancelar

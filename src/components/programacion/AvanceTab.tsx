@@ -105,7 +105,7 @@ export default function AvanceTab({ contractId }: { contractId: string }) {
   };
 
   if (loading) {
-    return <div className="h-72 animate-pulse rounded-xl border border-neutral-800 bg-surface" />;
+    return <div className="h-72 animate-pulse rounded-xl border border-border bg-surface" />;
   }
 
   return (
@@ -122,8 +122,8 @@ export default function AvanceTab({ contractId }: { contractId: string }) {
       )}
 
       {/* KPI avance general */}
-      <div className="rounded-xl border border-neutral-850 bg-surface p-5 shadow-lg">
-        <span className="block text-[11px] font-semibold uppercase tracking-wider text-neutral-500">
+      <div className="rounded-xl border border-border bg-surface p-5 shadow-lg">
+        <span className="block text-[11px] font-semibold uppercase tracking-wider text-subtle">
           Avance físico general (ponderado)
         </span>
         <span className="mt-1 block text-2xl font-bold text-primary">
@@ -135,15 +135,15 @@ export default function AvanceTab({ contractId }: { contractId: string }) {
       {canEdit && items.length > 0 && (
         <form
           onSubmit={handleAddReport}
-          className="flex flex-col gap-4 rounded-xl border border-neutral-800 bg-surface p-6 shadow-lg md:flex-row md:items-end"
+          className="flex flex-col gap-4 rounded-xl border border-border bg-surface p-6 shadow-lg md:flex-row md:items-end"
         >
           <div className="flex-1">
-            <label htmlFor="itemId" className="mb-1.5 block text-xs font-medium text-neutral-300">
+            <label htmlFor="itemId" className="mb-1.5 block text-xs font-medium text-muted">
               Ítem de obra *
             </label>
             <select
               id="itemId"
-              className="w-full rounded-lg border border-neutral-800 bg-neutral-900 px-3 py-2 text-sm text-white outline-none focus:border-primary"
+              className="w-full rounded-lg border border-border bg-input px-3 py-2 text-sm text-foreground outline-none focus:border-primary"
               value={itemId}
               onChange={(e) => setItemId(e.target.value)}
               disabled={saving}
@@ -157,27 +157,27 @@ export default function AvanceTab({ contractId }: { contractId: string }) {
             </select>
           </div>
           <div className="w-full md:w-32">
-            <label htmlFor="qty" className="mb-1.5 block text-xs font-medium text-neutral-300">
+            <label htmlFor="qty" className="mb-1.5 block text-xs font-medium text-muted">
               Cantidad *
             </label>
             <input
               id="qty"
               type="number"
               step="0.001"
-              className="w-full rounded-lg border border-neutral-800 bg-neutral-900 px-3 py-2 text-sm text-white outline-none focus:border-primary"
+              className="w-full rounded-lg border border-border bg-input px-3 py-2 text-sm text-foreground outline-none focus:border-primary"
               value={quantity}
               onChange={(e) => setQuantity(e.target.value)}
               disabled={saving}
             />
           </div>
           <div className="w-full md:w-44">
-            <label htmlFor="rdate" className="mb-1.5 block text-xs font-medium text-neutral-300">
+            <label htmlFor="rdate" className="mb-1.5 block text-xs font-medium text-muted">
               Fecha *
             </label>
             <input
               id="rdate"
               type="date"
-              className="w-full rounded-lg border border-neutral-800 bg-neutral-900 px-3 py-2 text-sm text-white outline-none focus:border-primary"
+              className="w-full rounded-lg border border-border bg-input px-3 py-2 text-sm text-foreground outline-none focus:border-primary"
               value={reportDate}
               onChange={(e) => setReportDate(e.target.value)}
               disabled={saving}
@@ -194,18 +194,18 @@ export default function AvanceTab({ contractId }: { contractId: string }) {
       )}
 
       {/* Tabla de avance por ítem */}
-      <div className="rounded-xl border border-neutral-800 bg-surface p-6 shadow-lg">
-        <h2 className="mb-6 border-b border-neutral-800 pb-3 text-base font-semibold">
+      <div className="rounded-xl border border-border bg-surface p-6 shadow-lg">
+        <h2 className="mb-6 border-b border-border pb-3 text-base font-semibold">
           Avance acumulado por ítem
         </h2>
         {items.length === 0 ? (
-          <div className="py-8 text-center text-sm text-neutral-500">
+          <div className="py-8 text-center text-sm text-subtle">
             Primero registra ítems en el presupuesto del contrato.
           </div>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full text-left text-sm text-neutral-400">
-              <thead className="border-b border-neutral-800 bg-neutral-900/60 text-xs font-semibold uppercase tracking-wider">
+            <table className="w-full text-left text-sm text-muted">
+              <thead className="border-b border-border bg-surface-hover text-xs font-semibold uppercase tracking-wider">
                 <tr>
                   <th className="px-4 py-3">Código</th>
                   <th className="px-4 py-3">Descripción</th>
@@ -214,16 +214,16 @@ export default function AvanceTab({ contractId }: { contractId: string }) {
                   <th className="px-4 py-3 text-right">Avance %</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-neutral-800/50">
+              <tbody className="divide-y divide-border">
                 {items.map((item) => {
                   const acum = acumuladoByItem[item.id] || 0;
                   const pct = avancePorcentaje(acum, item.quantity);
                   const exceeded = acum > item.quantity;
                   return (
-                    <tr key={item.id} className="transition-colors hover:bg-neutral-900/10">
-                      <td className="px-4 py-3 font-semibold text-white">{item.code}</td>
+                    <tr key={item.id} className="transition-colors hover:bg-surface-hover">
+                      <td className="px-4 py-3 font-semibold text-foreground">{item.code}</td>
                       <td
-                        className="max-w-xs truncate px-4 py-3 text-neutral-300"
+                        className="max-w-xs truncate px-4 py-3 text-muted"
                         title={item.description}
                       >
                         {item.description}
@@ -231,7 +231,7 @@ export default function AvanceTab({ contractId }: { contractId: string }) {
                       <td className="px-4 py-3 text-right">
                         {item.quantity.toLocaleString('es-CO')} {item.unit}
                       </td>
-                      <td className="px-4 py-3 text-right font-medium text-white">
+                      <td className="px-4 py-3 text-right font-medium text-foreground">
                         {acum.toLocaleString('es-CO')}
                       </td>
                       <td

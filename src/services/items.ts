@@ -55,7 +55,25 @@ export async function deleteItem(
   itemId: string,
   client: SupabaseClient,
 ): Promise<void> {
-  const { error } = await client.from('contract_items').delete().eq('id', itemId);
+  // PRD §4: no se puede eliminar un ítem con avances físicos o costos vinculados.
+  const { count: progressCount, error: progressError } = await client
+    .from('progress_reports')
+    .select('id', { count: 'exact', head: true })
+    .eq('item_id', itemId);
+  if (progressError) throw new Error(progressError.message);
+  if (progressCount && progressCount > 0) {
+    throw new Error('No se puede eliminar el ítem: tiene reportes de avance vinculados.');
+  }
 
+  const { count: costCount, error: costError } = await client
+    .from('cost_records')
+    .select('id', { count: 'exact', head: true })
+    .eq('item_id', itemId);
+  if (costError) throw new Error(costError.message);
+  if (costCount && costCount > 0) {
+    throw new Error('No se puede eliminar el ítem: tiene costos reales vinculados.');
+  }
+
+  const { error } = await client.from('contract_items').delete().eq('id', itemId);
   if (error) throw new Error(error.message);
 }

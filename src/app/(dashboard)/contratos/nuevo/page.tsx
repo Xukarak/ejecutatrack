@@ -80,7 +80,7 @@ export default function NuevoContratoPage() {
       {/* Cabecera */}
       <div className="mb-8">
         <h1 className="text-2xl font-bold">Crear Nuevo Contrato</h1>
-        <p className="text-sm text-neutral-400 mt-1">
+        <p className="text-sm text-muted mt-1">
           Ingresa los parámetros iniciales del presupuesto y cronograma de obra
         </p>
       </div>
@@ -96,8 +96,8 @@ export default function NuevoContratoPage() {
       <form onSubmit={handleSubmit} className="flex flex-col gap-6">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-8 items-start">
           {/* Columna 1: Datos Generales */}
-          <div className="bg-surface border border-neutral-800 rounded-xl p-6 flex flex-col gap-5 shadow-lg">
-            <h2 className="text-lg font-semibold text-white border-b border-neutral-800 pb-3 flex items-center gap-2">
+          <div className="bg-surface border border-border rounded-xl p-6 flex flex-col gap-5 shadow-lg">
+            <h2 className="text-lg font-semibold text-foreground border-b border-border pb-3 flex items-center gap-2">
               <svg
                 xmlns="http://www.w3.org/2000/svg"
                 fill="none"
@@ -117,7 +117,7 @@ export default function NuevoContratoPage() {
 
             {/* Nombre */}
             <div>
-              <label htmlFor="name" className="block text-sm font-medium text-neutral-200 mb-2">
+              <label htmlFor="name" className="block text-sm font-medium text-muted mb-2">
                 Nombre del Contrato *
               </label>
               <input
@@ -125,7 +125,7 @@ export default function NuevoContratoPage() {
                 type="text"
                 required
                 placeholder="Ej: Construcción Placa Huella Sector 2"
-                className="bg-neutral-900 border border-neutral-800 focus:border-primary focus:ring-1 focus:ring-primary text-white placeholder-neutral-500 rounded-lg px-4 py-2.5 outline-none w-full transition-all duration-200 text-sm"
+                className="bg-input border border-border focus:border-primary focus:ring-1 focus:ring-primary text-foreground placeholder-subtle rounded-lg px-4 py-2.5 outline-none w-full transition-all duration-200 text-sm"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 disabled={loading}
@@ -134,7 +134,7 @@ export default function NuevoContratoPage() {
 
             {/* Código */}
             <div>
-              <label htmlFor="code" className="block text-sm font-medium text-neutral-200 mb-2">
+              <label htmlFor="code" className="block text-sm font-medium text-muted mb-2">
                 Número o Código de Contrato *
               </label>
               <input
@@ -142,7 +142,7 @@ export default function NuevoContratoPage() {
                 type="text"
                 required
                 placeholder="Ej: LP-001-2026"
-                className="bg-neutral-900 border border-neutral-800 focus:border-primary focus:ring-1 focus:ring-primary text-white placeholder-neutral-500 rounded-lg px-4 py-2.5 outline-none w-full transition-all duration-200 text-sm"
+                className="bg-input border border-border focus:border-primary focus:ring-1 focus:ring-primary text-foreground placeholder-subtle rounded-lg px-4 py-2.5 outline-none w-full transition-all duration-200 text-sm"
                 value={code}
                 onChange={(e) => setCode(e.target.value)}
                 disabled={loading}
@@ -151,7 +151,7 @@ export default function NuevoContratoPage() {
 
             {/* Cliente */}
             <div>
-              <label htmlFor="client" className="block text-sm font-medium text-neutral-200 mb-2">
+              <label htmlFor="client" className="block text-sm font-medium text-muted mb-2">
                 Entidad Contratante o Cliente *
               </label>
               <input
@@ -159,7 +159,7 @@ export default function NuevoContratoPage() {
                 type="text"
                 required
                 placeholder="Ej: Alcaldía Municipal o Gobernación"
-                className="bg-neutral-900 border border-neutral-800 focus:border-primary focus:ring-1 focus:ring-primary text-white placeholder-neutral-500 rounded-lg px-4 py-2.5 outline-none w-full transition-all duration-200 text-sm"
+                className="bg-input border border-border focus:border-primary focus:ring-1 focus:ring-primary text-foreground placeholder-subtle rounded-lg px-4 py-2.5 outline-none w-full transition-all duration-200 text-sm"
                 value={client}
                 onChange={(e) => setClient(e.target.value)}
                 disabled={loading}
@@ -168,12 +168,12 @@ export default function NuevoContratoPage() {
 
             {/* Estado */}
             <div>
-              <label htmlFor="status" className="block text-sm font-medium text-neutral-200 mb-2">
+              <label htmlFor="status" className="block text-sm font-medium text-muted mb-2">
                 Estado Inicial
               </label>
               <select
                 id="status"
-                className="bg-neutral-900 border border-neutral-800 focus:border-primary focus:ring-1 focus:ring-primary text-white rounded-lg px-4 py-2.5 outline-none w-full transition-all duration-200 text-sm"
+                className="bg-input border border-border focus:border-primary focus:ring-1 focus:ring-primary text-foreground rounded-lg px-4 py-2.5 outline-none w-full transition-all duration-200 text-sm"
                 value={status}
                 onChange={(e) => setStatus(e.target.value as ContractStatus)}
                 disabled={loading}
@@ -187,14 +187,14 @@ export default function NuevoContratoPage() {
 
             {/* Ubicación */}
             <div>
-              <label htmlFor="location" className="block text-sm font-medium text-neutral-200 mb-2">
+              <label htmlFor="location" className="block text-sm font-medium text-muted mb-2">
                 Ubicación / Obra
               </label>
               <input
                 id="location"
                 type="text"
                 placeholder="Ej: Vereda El Pedregal"
-                className="bg-neutral-900 border border-neutral-800 focus:border-primary focus:ring-1 focus:ring-primary text-white placeholder-neutral-500 rounded-lg px-4 py-2.5 outline-none w-full transition-all duration-200 text-sm"
+                className="bg-input border border-border focus:border-primary focus:ring-1 focus:ring-primary text-foreground placeholder-subtle rounded-lg px-4 py-2.5 outline-none w-full transition-all duration-200 text-sm"
                 value={location}
                 onChange={(e) => setLocation(e.target.value)}
                 disabled={loading}
@@ -203,8 +203,8 @@ export default function NuevoContratoPage() {
           </div>
 
           {/* Columna 2: Presupuesto, Fechas y Notas */}
-          <div className="bg-surface border border-neutral-800 rounded-xl p-6 flex flex-col gap-5 shadow-lg">
-            <h2 className="text-lg font-semibold text-white border-b border-neutral-800 pb-3 flex items-center gap-2">
+          <div className="bg-surface border border-border rounded-xl p-6 flex flex-col gap-5 shadow-lg">
+            <h2 className="text-lg font-semibold text-foreground border-b border-border pb-3 flex items-center gap-2">
               <svg
                 xmlns="http://www.w3.org/2000/svg"
                 fill="none"
@@ -224,10 +224,7 @@ export default function NuevoContratoPage() {
 
             {/* Valor Contractual */}
             <div>
-              <label
-                htmlFor="initialValue"
-                className="block text-sm font-medium text-neutral-200 mb-2"
-              >
+              <label htmlFor="initialValue" className="block text-sm font-medium text-muted mb-2">
                 Valor Inicial del Contrato (COP) *
               </label>
               <input
@@ -235,7 +232,7 @@ export default function NuevoContratoPage() {
                 type="number"
                 required
                 placeholder="500000000"
-                className="bg-neutral-900 border border-neutral-800 focus:border-primary focus:ring-1 focus:ring-primary text-white placeholder-neutral-500 rounded-lg px-4 py-2.5 outline-none w-full transition-all duration-200 text-sm"
+                className="bg-input border border-border focus:border-primary focus:ring-1 focus:ring-primary text-foreground placeholder-subtle rounded-lg px-4 py-2.5 outline-none w-full transition-all duration-200 text-sm"
                 value={initialValue}
                 onChange={(e) => setInitialValue(e.target.value)}
                 disabled={loading}
@@ -245,34 +242,28 @@ export default function NuevoContratoPage() {
             {/* Fechas */}
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <label
-                  htmlFor="startDate"
-                  className="block text-sm font-medium text-neutral-200 mb-2"
-                >
+                <label htmlFor="startDate" className="block text-sm font-medium text-muted mb-2">
                   Fecha de Inicio *
                 </label>
                 <input
                   id="startDate"
                   type="date"
                   required
-                  className="bg-neutral-900 border border-neutral-800 focus:border-primary focus:ring-1 focus:ring-primary text-white rounded-lg px-4 py-2.5 outline-none w-full transition-all duration-200 text-sm"
+                  className="bg-input border border-border focus:border-primary focus:ring-1 focus:ring-primary text-foreground rounded-lg px-4 py-2.5 outline-none w-full transition-all duration-200 text-sm"
                   value={startDate}
                   onChange={(e) => setStartDate(e.target.value)}
                   disabled={loading}
                 />
               </div>
               <div>
-                <label
-                  htmlFor="endDate"
-                  className="block text-sm font-medium text-neutral-200 mb-2"
-                >
+                <label htmlFor="endDate" className="block text-sm font-medium text-muted mb-2">
                   Terminación Est. *
                 </label>
                 <input
                   id="endDate"
                   type="date"
                   required
-                  className="bg-neutral-900 border border-neutral-800 focus:border-primary focus:ring-1 focus:ring-primary text-white rounded-lg px-4 py-2.5 outline-none w-full transition-all duration-200 text-sm"
+                  className="bg-input border border-border focus:border-primary focus:ring-1 focus:ring-primary text-foreground rounded-lg px-4 py-2.5 outline-none w-full transition-all duration-200 text-sm"
                   value={endDate}
                   onChange={(e) => setEndDate(e.target.value)}
                   disabled={loading}
@@ -282,17 +273,14 @@ export default function NuevoContratoPage() {
 
             {/* Observaciones */}
             <div>
-              <label
-                htmlFor="observations"
-                className="block text-sm font-medium text-neutral-200 mb-2"
-              >
+              <label htmlFor="observations" className="block text-sm font-medium text-muted mb-2">
                 Observaciones
               </label>
               <textarea
                 id="observations"
                 rows={4}
                 placeholder="Detalles administrativos, número de póliza, etc."
-                className="bg-neutral-900 border border-neutral-800 focus:border-primary focus:ring-1 focus:ring-primary text-white placeholder-neutral-500 rounded-lg px-4 py-2.5 outline-none w-full transition-all duration-200 text-sm resize-none"
+                className="bg-input border border-border focus:border-primary focus:ring-1 focus:ring-primary text-foreground placeholder-subtle rounded-lg px-4 py-2.5 outline-none w-full transition-all duration-200 text-sm resize-none"
                 value={observations}
                 onChange={(e) => setObservations(e.target.value)}
                 disabled={loading}
@@ -302,11 +290,11 @@ export default function NuevoContratoPage() {
         </div>
 
         {/* Acciones */}
-        <div className="flex items-center justify-end gap-4 mt-4 border-t border-neutral-850 pt-6">
+        <div className="flex items-center justify-end gap-4 mt-4 border-t border-border pt-6">
           <button
             type="button"
             onClick={() => router.push('/')}
-            className="bg-neutral-800 text-neutral-200 hover:bg-neutral-700 font-semibold px-5 py-2.5 rounded-lg transition-all text-sm cursor-pointer border border-neutral-700 disabled:opacity-50"
+            className="bg-surface-hover text-muted hover:bg-surface-hover font-semibold px-5 py-2.5 rounded-lg transition-all text-sm cursor-pointer border border-border disabled:opacity-50"
             disabled={loading}
           >
             Cancelar

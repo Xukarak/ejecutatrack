@@ -43,16 +43,16 @@ export default function LoginPage() {
       <div className="w-full max-w-md space-y-8">
         {/* Marca/Logo */}
         <div className="text-center">
-          <h1 className="text-3xl font-bold tracking-tight text-white">
+          <h1 className="text-3xl font-bold tracking-tight text-foreground">
             Ejecuta<span className="text-primary">Track</span>
           </h1>
-          <p className="mt-2 text-sm text-neutral-400">Control de contratos de obra civil y vías</p>
+          <p className="mt-2 text-sm text-muted">Control de contratos de obra civil y vías</p>
         </div>
 
         {/* Tarjeta de Formulario */}
-        <div className="bg-surface border border-neutral-800 rounded-xl p-8 shadow-xl">
-          <h2 className="text-xl font-semibold text-white mb-2">Iniciar Sesión</h2>
-          <p className="text-sm text-neutral-400 mb-6">Ingresa tus credenciales de acceso</p>
+        <div className="bg-surface border border-border rounded-xl p-8 shadow-xl">
+          <h2 className="text-xl font-semibold text-foreground mb-2">Iniciar Sesión</h2>
+          <p className="text-sm text-muted mb-6">Ingresa tus credenciales de acceso</p>
 
           {/* Mensaje de Error */}
           {error && (
@@ -64,7 +64,7 @@ export default function LoginPage() {
           <form className="space-y-6" onSubmit={handleSubmit}>
             {/* Campo: Correo */}
             <div>
-              <label htmlFor="email" className="block text-sm font-medium text-neutral-200 mb-2">
+              <label htmlFor="email" className="block text-sm font-medium text-muted mb-2">
                 Correo electrónico
               </label>
               <input
@@ -72,7 +72,7 @@ export default function LoginPage() {
                 name="email"
                 type="email"
                 required
-                className="bg-neutral-900 border border-neutral-800 focus:border-primary focus:ring-1 focus:ring-primary text-white placeholder-neutral-500 rounded-lg px-4 py-2.5 outline-none w-full transition-all duration-200 text-sm"
+                className="bg-input border border-border focus:border-primary focus:ring-1 focus:ring-primary text-foreground placeholder-subtle rounded-lg px-4 py-2.5 outline-none w-full transition-all duration-200 text-sm"
                 placeholder="ingeniero@constructora.com"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
@@ -83,7 +83,7 @@ export default function LoginPage() {
             {/* Campo: Contraseña */}
             <div>
               <div className="flex items-center justify-between mb-2">
-                <label htmlFor="password" className="block text-sm font-medium text-neutral-200">
+                <label htmlFor="password" className="block text-sm font-medium text-muted">
                   Contraseña
                 </label>
               </div>
@@ -92,7 +92,7 @@ export default function LoginPage() {
                 name="password"
                 type="password"
                 required
-                className="bg-neutral-900 border border-neutral-800 focus:border-primary focus:ring-1 focus:ring-primary text-white placeholder-neutral-500 rounded-lg px-4 py-2.5 outline-none w-full transition-all duration-200 text-sm"
+                className="bg-input border border-border focus:border-primary focus:ring-1 focus:ring-primary text-foreground placeholder-subtle rounded-lg px-4 py-2.5 outline-none w-full transition-all duration-200 text-sm"
                 placeholder="••••••••"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
@@ -138,7 +138,7 @@ export default function LoginPage() {
 
           {/* Enlace a Registro */}
           <div className="mt-6 text-center text-sm">
-            <span className="text-neutral-400">¿No tienes cuenta? </span>
+            <span className="text-muted">¿No tienes cuenta? </span>
             <Link href="/registro" className="text-primary hover:underline font-medium">
               Regístrate aquí
             </Link>

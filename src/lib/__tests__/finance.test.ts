@@ -7,6 +7,7 @@ import {
   avancePorcentaje,
   avancePonderado,
   desviacionCronograma,
+  suma,
   type ItemPresupuesto,
 } from '@/lib/finance';
 
@@ -71,5 +72,11 @@ describe('finance — avance ponderado y desviación (Hito 3)', () => {
 
   it('desviacionCronograma = real − programado (negativo = atraso)', () => {
     expect(desviacionCronograma(50.6667, 57.3333).toFixed(4)).toBe('-6.6666');
+  });
+
+  it('suma acumula valores con precisión (Costo Real Acumulado)', () => {
+    expect(suma([0.1, 0.2]).toNumber()).toBe(0.3); // sin error de coma flotante
+    expect(suma([1000000, 2500000, 300000]).toNumber()).toBe(3800000);
+    expect(suma([]).toNumber()).toBe(0);
   });
 });

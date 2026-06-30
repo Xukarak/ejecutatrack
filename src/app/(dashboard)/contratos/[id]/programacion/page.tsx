@@ -280,7 +280,7 @@ export default function ProgramacionContratoPage() {
       {/* Enlace para volver */}
       <Link
         href="/"
-        className="text-xs text-neutral-400 hover:text-primary mb-6 flex items-center gap-1.5 transition-colors"
+        className="text-xs text-muted hover:text-primary mb-6 flex items-center gap-1.5 transition-colors"
       >
         <svg
           xmlns="http://www.w3.org/2000/svg"
@@ -303,20 +303,20 @@ export default function ProgramacionContratoPage() {
       {contract && (
         <div className="mb-8">
           <h1 className="text-2xl font-bold">{contract.name}</h1>
-          <p className="text-sm text-neutral-400 mt-1">
+          <p className="text-sm text-muted mt-1">
             Programación y avance contractual (Curva S planeada)
           </p>
         </div>
       )}
 
       {/* Pestañas de sección: Planeado · Avance real · Comparación */}
-      <div className="flex border-b border-neutral-800 mb-8 gap-6">
+      <div className="flex border-b border-border mb-8 gap-6">
         <button
           onClick={() => setSection('planeado')}
           className={`pb-3 text-sm font-semibold transition-all border-b-2 cursor-pointer ${
             section === 'planeado'
               ? 'border-primary text-primary'
-              : 'border-transparent text-neutral-400 hover:text-white'
+              : 'border-transparent text-muted hover:text-foreground'
           }`}
         >
           Planeado
@@ -326,7 +326,7 @@ export default function ProgramacionContratoPage() {
           className={`pb-3 text-sm font-semibold transition-all border-b-2 cursor-pointer ${
             section === 'avance'
               ? 'border-primary text-primary'
-              : 'border-transparent text-neutral-400 hover:text-white'
+              : 'border-transparent text-muted hover:text-foreground'
           }`}
         >
           Avance real
@@ -336,7 +336,7 @@ export default function ProgramacionContratoPage() {
           className={`pb-3 text-sm font-semibold transition-all border-b-2 cursor-pointer ${
             section === 'comparacion'
               ? 'border-primary text-primary'
-              : 'border-transparent text-neutral-400 hover:text-white'
+              : 'border-transparent text-muted hover:text-foreground'
           }`}
         >
           Comparación
@@ -349,7 +349,7 @@ export default function ProgramacionContratoPage() {
       {section === 'planeado' && (
         <>
           {/* Sub-pestañas de Planeado */}
-          <div className="flex border-b border-neutral-800 mb-8 gap-4">
+          <div className="flex border-b border-border mb-8 gap-4">
             <button
               onClick={() => {
                 setActiveTab('cronograma');
@@ -358,7 +358,7 @@ export default function ProgramacionContratoPage() {
               className={`pb-3 text-sm font-semibold transition-all border-b-2 cursor-pointer ${
                 activeTab === 'cronograma'
                   ? 'border-primary text-primary'
-                  : 'border-transparent text-neutral-400 hover:text-white'
+                  : 'border-transparent text-muted hover:text-foreground'
               }`}
             >
               Cronograma Planeado
@@ -368,7 +368,7 @@ export default function ProgramacionContratoPage() {
               className={`pb-3 text-sm font-semibold transition-all border-b-2 cursor-pointer ${
                 activeTab === 'curvas'
                   ? 'border-primary text-primary'
-                  : 'border-transparent text-neutral-400 hover:text-white'
+                  : 'border-transparent text-muted hover:text-foreground'
               }`}
             >
               Curva S Planeada
@@ -403,22 +403,22 @@ export default function ProgramacionContratoPage() {
           )}
 
           {loading ? (
-            <div className="bg-surface border border-neutral-800 rounded-xl p-8 h-80 animate-pulse" />
+            <div className="bg-surface border border-border rounded-xl p-8 h-80 animate-pulse" />
           ) : activeTab === 'cronograma' ? (
             /* VISTA 1: CRONOGRAMA */
             <div className="flex flex-col gap-6">
-              <div className="bg-surface border border-neutral-800 rounded-xl p-6 shadow-lg overflow-x-auto">
-                <h2 className="text-base font-semibold text-white border-b border-neutral-800 pb-3 mb-6">
+              <div className="bg-surface border border-border rounded-xl p-6 shadow-lg overflow-x-auto">
+                <h2 className="text-base font-semibold text-foreground border-b border-border pb-3 mb-6">
                   Distribución Mensual del Presupuesto
                 </h2>
 
                 {items.length === 0 ? (
-                  <div className="py-8 text-center text-sm text-neutral-500">
+                  <div className="py-8 text-center text-sm text-subtle">
                     Primero debes registrar ítems en la pestaña de presupuesto de este contrato.
                   </div>
                 ) : (
-                  <table className="w-full text-sm text-left text-neutral-400 min-w-[700px]">
-                    <thead className="text-xs uppercase bg-neutral-900/60 text-neutral-400 border-b border-neutral-800 font-semibold tracking-wider">
+                  <table className="w-full text-sm text-left text-muted min-w-[700px]">
+                    <thead className="text-xs uppercase bg-surface-hover text-muted border-b border-border font-semibold tracking-wider">
                       <tr>
                         <th scope="col" className="px-4 py-3.5 w-24">
                           Código
@@ -443,7 +443,7 @@ export default function ProgramacionContratoPage() {
                         ))}
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-neutral-800/50">
+                    <tbody className="divide-y divide-border">
                       {items.map((item) => {
                         // Calcular la suma programada localmente
                         let programmedSum = 0;
@@ -454,10 +454,10 @@ export default function ProgramacionContratoPage() {
                         const isExceeded = programmedSum > item.quantity;
 
                         return (
-                          <tr key={item.id} className="hover:bg-neutral-900/10 transition-colors">
-                            <td className="px-4 py-4 font-semibold text-white">{item.code}</td>
+                          <tr key={item.id} className="hover:bg-surface-hover transition-colors">
+                            <td className="px-4 py-4 font-semibold text-foreground">{item.code}</td>
                             <td
-                              className="px-4 py-4 text-neutral-300 max-w-xs truncate"
+                              className="px-4 py-4 text-muted max-w-xs truncate"
                               title={item.description}
                             >
                               {item.description}
@@ -474,10 +474,10 @@ export default function ProgramacionContratoPage() {
                                     type="number"
                                     step="0.001"
                                     placeholder="0.00"
-                                    className={`bg-neutral-900/60 border rounded-lg px-2 py-1.5 outline-none w-full text-sm text-center focus:ring-1 focus:ring-primary ${
+                                    className={`bg-surface-hover border rounded-lg px-2 py-1.5 outline-none w-full text-sm text-center focus:ring-1 focus:ring-primary ${
                                       isExceeded
                                         ? 'border-red-500/40 focus:border-red-500'
-                                        : 'border-neutral-800 focus:border-primary'
+                                        : 'border-border focus:border-primary'
                                     }`}
                                     value={val}
                                     onChange={(e) =>
@@ -498,12 +498,12 @@ export default function ProgramacionContratoPage() {
 
               {/* Acciones */}
               {canEdit && items.length > 0 && (
-                <div className="flex justify-end gap-4 mt-2 border-t border-neutral-850 pt-6">
+                <div className="flex justify-end gap-4 mt-2 border-t border-border pt-6">
                   <button
                     type="button"
                     onClick={loadData}
                     disabled={saving}
-                    className="bg-neutral-800 text-neutral-200 hover:bg-neutral-700 font-semibold px-5 py-2.5 rounded-lg transition-all text-sm cursor-pointer border border-neutral-700 disabled:opacity-50"
+                    className="bg-surface-hover text-muted hover:bg-surface-hover font-semibold px-5 py-2.5 rounded-lg transition-all text-sm cursor-pointer border border-border disabled:opacity-50"
                   >
                     Descartar cambios
                   </button>
@@ -521,13 +521,13 @@ export default function ProgramacionContratoPage() {
             </div>
           ) : (
             /* VISTA 2: CURVA S */
-            <div className="bg-surface border border-neutral-800 rounded-xl p-6 shadow-lg flex flex-col items-center">
-              <h2 className="text-base font-semibold text-white border-b border-neutral-800 pb-3 w-full mb-6">
+            <div className="bg-surface border border-border rounded-xl p-6 shadow-lg flex flex-col items-center">
+              <h2 className="text-base font-semibold text-foreground border-b border-border pb-3 w-full mb-6">
                 Avance Programado Acumulado (Curva S Planeada)
               </h2>
 
               {curveData.length <= 1 ? (
-                <div className="py-12 text-center text-neutral-500">
+                <div className="py-12 text-center text-subtle">
                   No hay cantidades programadas en el cronograma para modelar la Curva S.
                 </div>
               ) : (
@@ -627,18 +627,18 @@ export default function ProgramacionContratoPage() {
                   {/* Tooltip interactivo flotante */}
                   {hoveredPoint && (
                     <div
-                      className="absolute bg-surface border border-neutral-850 p-3 rounded-lg shadow-xl text-xs z-10 pointer-events-none flex flex-col gap-1 select-none animate-fade-in"
+                      className="absolute bg-surface border border-border p-3 rounded-lg shadow-xl text-xs z-10 pointer-events-none flex flex-col gap-1 select-none animate-fade-in"
                       style={{
                         left: `${(hoveredPoint.x / svgWidth) * 100}%`,
                         top: `${(hoveredPoint.y / svgHeight) * 100 - 15}%`,
                         transform: 'translate(-50%, -100%)',
                       }}
                     >
-                      <span className="font-semibold text-white">{hoveredPoint.label}</span>
+                      <span className="font-semibold text-foreground">{hoveredPoint.label}</span>
                       <span className="text-primary font-bold">
                         Avance Planeado: {hoveredPoint.value.toFixed(2)}%
                       </span>
-                      <span className="text-neutral-500">
+                      <span className="text-subtle">
                         Acumulado: {formatCurrency(curveData[hoveredPoint.index]?.accumulated || 0)}
                       </span>
                     </div>
@@ -646,7 +646,7 @@ export default function ProgramacionContratoPage() {
 
                   {/* Leyenda */}
                   <div className="flex items-center gap-6 mt-8">
-                    <div className="flex items-center gap-2 text-xs text-neutral-400">
+                    <div className="flex items-center gap-2 text-xs text-muted">
                       <span className="h-3 w-8 rounded bg-primary" />
                       Curva S Programada
                     </div>

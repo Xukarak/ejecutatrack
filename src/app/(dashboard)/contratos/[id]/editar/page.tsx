@@ -102,20 +102,20 @@ export default function EditarContratoPage() {
   };
 
   const inputClass =
-    'bg-neutral-900 border border-neutral-800 focus:border-primary focus:ring-1 focus:ring-primary text-white placeholder-neutral-500 rounded-lg px-4 py-2.5 outline-none w-full transition-all duration-200 text-sm';
+    'bg-input border border-border focus:border-primary focus:ring-1 focus:ring-primary text-foreground placeholder-subtle rounded-lg px-4 py-2.5 outline-none w-full transition-all duration-200 text-sm';
 
   return (
     <div className="mx-auto flex w-full max-w-5xl flex-col px-6 py-8">
       <Link
         href={`/contratos/${id}/configuracion`}
-        className="text-xs text-neutral-400 hover:text-primary mb-6 flex items-center gap-1.5 transition-colors"
+        className="text-xs text-muted hover:text-primary mb-6 flex items-center gap-1.5 transition-colors"
       >
         ← Volver a Configuración
       </Link>
 
       <div className="mb-8">
         <h1 className="text-2xl font-bold">Editar Contrato</h1>
-        <p className="text-sm text-neutral-400 mt-1">Actualiza los datos generales del contrato</p>
+        <p className="text-sm text-muted mt-1">Actualiza los datos generales del contrato</p>
       </div>
 
       {error && (
@@ -125,17 +125,17 @@ export default function EditarContratoPage() {
       )}
 
       {loading ? (
-        <div className="bg-surface border border-neutral-800 rounded-xl p-8 h-80 animate-pulse" />
+        <div className="bg-surface border border-border rounded-xl p-8 h-80 animate-pulse" />
       ) : (
         <form onSubmit={handleSubmit} className="flex flex-col gap-6">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-8 items-start">
-            <div className="bg-surface border border-neutral-800 rounded-xl p-6 flex flex-col gap-5 shadow-lg">
-              <h2 className="text-lg font-semibold text-white border-b border-neutral-800 pb-3">
+            <div className="bg-surface border border-border rounded-xl p-6 flex flex-col gap-5 shadow-lg">
+              <h2 className="text-lg font-semibold text-foreground border-b border-border pb-3">
                 Datos Generales
               </h2>
 
               <div>
-                <label htmlFor="name" className="block text-sm font-medium text-neutral-200 mb-2">
+                <label htmlFor="name" className="block text-sm font-medium text-muted mb-2">
                   Nombre del Contrato *
                 </label>
                 <input
@@ -150,7 +150,7 @@ export default function EditarContratoPage() {
               </div>
 
               <div>
-                <label htmlFor="code" className="block text-sm font-medium text-neutral-200 mb-2">
+                <label htmlFor="code" className="block text-sm font-medium text-muted mb-2">
                   Número o Código de Contrato *
                 </label>
                 <input
@@ -165,7 +165,7 @@ export default function EditarContratoPage() {
               </div>
 
               <div>
-                <label htmlFor="client" className="block text-sm font-medium text-neutral-200 mb-2">
+                <label htmlFor="client" className="block text-sm font-medium text-muted mb-2">
                   Entidad Contratante o Cliente *
                 </label>
                 <input
@@ -180,7 +180,7 @@ export default function EditarContratoPage() {
               </div>
 
               <div>
-                <label htmlFor="status" className="block text-sm font-medium text-neutral-200 mb-2">
+                <label htmlFor="status" className="block text-sm font-medium text-muted mb-2">
                   Estado
                 </label>
                 <select
@@ -198,10 +198,7 @@ export default function EditarContratoPage() {
               </div>
 
               <div>
-                <label
-                  htmlFor="location"
-                  className="block text-sm font-medium text-neutral-200 mb-2"
-                >
+                <label htmlFor="location" className="block text-sm font-medium text-muted mb-2">
                   Ubicación / Obra
                 </label>
                 <input
@@ -215,16 +212,13 @@ export default function EditarContratoPage() {
               </div>
             </div>
 
-            <div className="bg-surface border border-neutral-800 rounded-xl p-6 flex flex-col gap-5 shadow-lg">
-              <h2 className="text-lg font-semibold text-white border-b border-neutral-800 pb-3">
+            <div className="bg-surface border border-border rounded-xl p-6 flex flex-col gap-5 shadow-lg">
+              <h2 className="text-lg font-semibold text-foreground border-b border-border pb-3">
                 Presupuesto y Fechas
               </h2>
 
               <div>
-                <label
-                  htmlFor="initialValue"
-                  className="block text-sm font-medium text-neutral-200 mb-2"
-                >
+                <label htmlFor="initialValue" className="block text-sm font-medium text-muted mb-2">
                   Valor Inicial del Contrato (COP) *
                 </label>
                 <input
@@ -240,10 +234,7 @@ export default function EditarContratoPage() {
 
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label
-                    htmlFor="startDate"
-                    className="block text-sm font-medium text-neutral-200 mb-2"
-                  >
+                  <label htmlFor="startDate" className="block text-sm font-medium text-muted mb-2">
                     Fecha de Inicio *
                   </label>
                   <input
@@ -257,10 +248,7 @@ export default function EditarContratoPage() {
                   />
                 </div>
                 <div>
-                  <label
-                    htmlFor="endDate"
-                    className="block text-sm font-medium text-neutral-200 mb-2"
-                  >
+                  <label htmlFor="endDate" className="block text-sm font-medium text-muted mb-2">
                     Terminación Est. *
                   </label>
                   <input
@@ -276,10 +264,7 @@ export default function EditarContratoPage() {
               </div>
 
               <div>
-                <label
-                  htmlFor="observations"
-                  className="block text-sm font-medium text-neutral-200 mb-2"
-                >
+                <label htmlFor="observations" className="block text-sm font-medium text-muted mb-2">
                   Observaciones
                 </label>
                 <textarea
@@ -294,11 +279,11 @@ export default function EditarContratoPage() {
             </div>
           </div>
 
-          <div className="flex items-center justify-end gap-4 mt-4 border-t border-neutral-850 pt-6">
+          <div className="flex items-center justify-end gap-4 mt-4 border-t border-border pt-6">
             <button
               type="button"
               onClick={() => router.push(`/contratos/${id}/configuracion`)}
-              className="bg-neutral-800 text-neutral-200 hover:bg-neutral-700 font-semibold px-5 py-2.5 rounded-lg transition-all text-sm cursor-pointer border border-neutral-700 disabled:opacity-50"
+              className="bg-surface-hover text-muted hover:bg-surface-hover font-semibold px-5 py-2.5 rounded-lg transition-all text-sm cursor-pointer border border-border disabled:opacity-50"
               disabled={saving}
             >
               Cancelar

@@ -127,3 +127,8 @@ export function curvaAcumulada(
   }
   return result;
 }
+
+/** Suma de valores monetarios con precisión decimal (ej. Costo Real Acumulado). */
+export function suma(valores: Decimal.Value[]): Decimal {
+  return valores.reduce((acc: Decimal, v) => acc.plus(v), new Decimal(0));
+}

@@ -68,11 +68,14 @@ El desarrollo de EjecutaTrack se estructurará de forma incremental a través de
 ## Hito 4: Registro de Costos Reales de Proyecto (v0.4.0)
 
 - **Objetivo:** Centralizar el control de egresos de la obra para permitir el diagnóstico financiero del proyecto.
+- **Estado:** Completado.
 - **Alcance:**
-  - Registro de egresos clasificados en categorías (Materiales, Mano de Obra, Equipos, Transporte, Seguridad Social, Administración, etc.).
+  - Registro de egresos clasificados en categorías (servicio `costs.ts`, validación valor > 0).
   - Posibilidad de asociar un egreso a un ítem del presupuesto (para medición de costos directos específicos).
   - Listado y filtrado de egresos por fecha y categoría.
-- **Hito de cierre:** El sistema consolida la sumatoria de costos reales totales del contrato.
+  - Costo Real Acumulado (CRA) calculado con `finance.suma` (precisión decimal) y enlazado en el App Shell.
+  - Guard de integridad: no se puede eliminar un ítem del presupuesto con avances o costos vinculados (PRD §4).
+- **Hito de cierre:** El sistema consolida la sumatoria de costos reales totales del contrato. Pruebas de `costs` y del guard de `items` en verde.
 
 ---
 

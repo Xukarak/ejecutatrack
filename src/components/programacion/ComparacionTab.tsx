@@ -14,10 +14,10 @@ function Bar({ label, pct, color }: { label: string; pct: number; color: string 
   return (
     <div>
       <div className="mb-1 flex items-center justify-between text-xs">
-        <span className="text-neutral-400">{label}</span>
-        <span className="font-semibold text-white">{pct.toFixed(2)}%</span>
+        <span className="text-muted">{label}</span>
+        <span className="font-semibold text-foreground">{pct.toFixed(2)}%</span>
       </div>
-      <div className="h-3 w-full overflow-hidden rounded-full bg-neutral-800">
+      <div className="h-3 w-full overflow-hidden rounded-full bg-surface-hover">
         <div
           className={`h-full rounded-full ${color}`}
           style={{ width: `${Math.min(pct, 100)}%` }}
@@ -59,7 +59,7 @@ export default function ComparacionTab({ contractId }: { contractId: string }) {
   }, [loadData]);
 
   if (loading) {
-    return <div className="h-48 animate-pulse rounded-xl border border-neutral-800 bg-surface" />;
+    return <div className="h-48 animate-pulse rounded-xl border border-border bg-surface" />;
   }
   if (error) {
     return (
@@ -103,8 +103,8 @@ export default function ComparacionTab({ contractId }: { contractId: string }) {
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="rounded-xl border border-neutral-800 bg-surface p-6 shadow-lg">
-        <h2 className="mb-6 border-b border-neutral-800 pb-3 text-base font-semibold">
+      <div className="rounded-xl border border-border bg-surface p-6 shadow-lg">
+        <h2 className="mb-6 border-b border-border pb-3 text-base font-semibold">
           Planeado vs. Real (a la fecha)
         </h2>
         <div className="flex flex-col gap-5">
@@ -124,7 +124,7 @@ export default function ComparacionTab({ contractId }: { contractId: string }) {
             : 'border-primary/20 bg-status-ejecucion-bg'
         }`}
       >
-        <span className="block text-[11px] font-semibold uppercase tracking-wider text-neutral-400">
+        <span className="block text-[11px] font-semibold uppercase tracking-wider text-muted">
           Desviación de cronograma
         </span>
         <span
@@ -134,7 +134,7 @@ export default function ComparacionTab({ contractId }: { contractId: string }) {
         >
           {desviacion.toFixed(2)}% · {atrasado ? 'Atraso' : 'En tiempo / Adelanto'}
         </span>
-        <p className="mt-2 text-xs text-neutral-400">
+        <p className="mt-2 text-xs text-muted">
           Diferencia entre el avance físico real y el avance programado a la fecha de hoy.
         </p>
       </div>

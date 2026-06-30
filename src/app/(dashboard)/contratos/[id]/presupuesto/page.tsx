@@ -202,7 +202,7 @@ export default function PresupuestoContratoPage() {
       {/* Enlace para volver */}
       <Link
         href="/"
-        className="text-xs text-neutral-400 hover:text-primary mb-6 flex items-center gap-1.5 transition-colors"
+        className="text-xs text-muted hover:text-primary mb-6 flex items-center gap-1.5 transition-colors"
       >
         <svg
           xmlns="http://www.w3.org/2000/svg"
@@ -223,29 +223,29 @@ export default function PresupuestoContratoPage() {
 
       {/* Cabecera y Resumen KPI */}
       {contract && (
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 mb-8 border-b border-neutral-800 pb-6">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 mb-8 border-b border-border pb-6">
           <div>
             <h1 className="text-2xl font-bold">{contract.name}</h1>
-            <p className="text-sm text-neutral-400 mt-1">Presupuesto contractual e ítems de obra</p>
+            <p className="text-sm text-muted mt-1">Presupuesto contractual e ítems de obra</p>
           </div>
 
           <div className="flex flex-wrap items-center gap-4">
             {/* VTP KPI */}
-            <div className="bg-surface border border-neutral-850 p-4 rounded-xl shadow-lg min-w-48">
-              <span className="text-[10px] text-neutral-500 uppercase tracking-wider block font-semibold">
+            <div className="bg-surface border border-border p-4 rounded-xl shadow-lg min-w-48">
+              <span className="text-[10px] text-subtle uppercase tracking-wider block font-semibold">
                 Presupuesto Actual (VTP)
               </span>
-              <span className="text-lg font-bold text-white block mt-0.5">
+              <span className="text-lg font-bold text-foreground block mt-0.5">
                 {formatCurrency(vtpNumber)}
               </span>
             </div>
 
             {/* Valor Inicial Contractual KPI */}
-            <div className="bg-surface border border-neutral-850 p-4 rounded-xl shadow-lg min-w-48">
-              <span className="text-[10px] text-neutral-500 uppercase tracking-wider block font-semibold">
+            <div className="bg-surface border border-border p-4 rounded-xl shadow-lg min-w-48">
+              <span className="text-[10px] text-subtle uppercase tracking-wider block font-semibold">
                 Valor Inicial Contratado
               </span>
-              <span className="text-lg font-bold text-neutral-400 block mt-0.5">
+              <span className="text-lg font-bold text-muted block mt-0.5">
                 {formatCurrency(contract.initial_value)}
               </span>
             </div>
@@ -306,8 +306,8 @@ export default function PresupuestoContratoPage() {
       )}
 
       {/* Tabla de ítems */}
-      <div className="bg-surface border border-neutral-800 rounded-xl p-6 shadow-lg">
-        <div className="flex items-center justify-between border-b border-neutral-800 pb-4 mb-6">
+      <div className="bg-surface border border-border rounded-xl p-6 shadow-lg">
+        <div className="flex items-center justify-between border-b border-border pb-4 mb-6">
           <h2 className="text-base font-semibold">Ítems de Presupuesto contractual</h2>
           {canEdit && (
             <button
@@ -320,9 +320,9 @@ export default function PresupuestoContratoPage() {
         </div>
 
         {loading ? (
-          <div className="h-64 animate-pulse bg-neutral-950/20 rounded-xl" />
+          <div className="h-64 animate-pulse bg-surface rounded-xl" />
         ) : items.length === 0 ? (
-          <div className="py-12 text-center text-sm text-neutral-500 border border-dashed border-neutral-850 rounded-xl">
+          <div className="py-12 text-center text-sm text-subtle border border-dashed border-border rounded-xl">
             No se han cargado ítems en el presupuesto contractual.
             {canEdit && (
               <>
@@ -332,9 +332,9 @@ export default function PresupuestoContratoPage() {
             )}
           </div>
         ) : (
-          <div className="overflow-x-auto rounded-lg border border-neutral-855 bg-neutral-950/25">
-            <table className="w-full text-sm text-left text-neutral-400">
-              <thead className="text-xs uppercase bg-neutral-900/60 text-neutral-400 border-b border-neutral-800 font-semibold tracking-wider">
+          <div className="overflow-x-auto rounded-lg border border-border bg-surface">
+            <table className="w-full text-sm text-left text-muted">
+              <thead className="text-xs uppercase bg-surface-hover text-muted border-b border-border font-semibold tracking-wider">
                 <tr>
                   <th scope="col" className="px-6 py-3.5">
                     Código
@@ -364,13 +364,13 @@ export default function PresupuestoContratoPage() {
                   )}
                 </tr>
               </thead>
-              <tbody className="divide-y divide-neutral-800/50">
+              <tbody className="divide-y divide-border">
                 {chapters.map((ch) => (
                   <React.Fragment key={ch}>
-                    <tr className="bg-neutral-900/40">
+                    <tr className="bg-surface-hover">
                       <td
                         colSpan={canEdit ? 8 : 7}
-                        className="px-6 py-2.5 text-xs font-semibold uppercase tracking-wider text-neutral-300"
+                        className="px-6 py-2.5 text-xs font-semibold uppercase tracking-wider text-muted"
                       >
                         {ch}
                       </td>
@@ -379,10 +379,10 @@ export default function PresupuestoContratoPage() {
                       const totalVal = valorTotalItem(item.quantity, item.unit_value);
                       const weightPct = pesoPorcentual(totalVal, vtp);
                       return (
-                        <tr key={item.id} className="hover:bg-neutral-900/10 transition-colors">
-                          <td className="px-6 py-4 font-semibold text-white">{item.code}</td>
+                        <tr key={item.id} className="hover:bg-surface-hover transition-colors">
+                          <td className="px-6 py-4 font-semibold text-foreground">{item.code}</td>
                           <td
-                            className="px-6 py-4 text-neutral-300 max-w-xs truncate"
+                            className="px-6 py-4 text-muted max-w-xs truncate"
                             title={item.description}
                           >
                             {item.description}
@@ -391,10 +391,10 @@ export default function PresupuestoContratoPage() {
                           <td className="px-6 py-4 text-right font-medium">
                             {item.quantity.toLocaleString('es-CO')}
                           </td>
-                          <td className="px-6 py-4 text-right text-neutral-350">
+                          <td className="px-6 py-4 text-right text-muted">
                             {formatCurrency(item.unit_value)}
                           </td>
-                          <td className="px-6 py-4 text-right font-semibold text-white">
+                          <td className="px-6 py-4 text-right font-semibold text-foreground">
                             {formatCurrency(totalVal.toNumber())}
                           </td>
                           <td className="px-6 py-4 text-right font-semibold text-primary">
@@ -405,7 +405,7 @@ export default function PresupuestoContratoPage() {
                               <div className="flex justify-end gap-2">
                                 <button
                                   onClick={() => handleOpenEditModal(item)}
-                                  className="text-xs text-neutral-400 hover:text-white bg-neutral-900 border border-neutral-800 hover:bg-neutral-800 px-2.5 py-1.5 rounded-lg transition-all cursor-pointer"
+                                  className="text-xs text-muted hover:text-foreground bg-input border border-border hover:bg-surface-hover px-2.5 py-1.5 rounded-lg transition-all cursor-pointer"
                                 >
                                   Editar
                                 </button>
@@ -432,20 +432,15 @@ export default function PresupuestoContratoPage() {
       {/* Modal de Crear / Editar */}
       {showModal && (
         <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-          <div className="bg-surface border border-neutral-800 w-full max-w-lg rounded-xl shadow-2xl p-6 relative">
-            <h3 className="text-lg font-semibold text-white mb-2">
+          <div className="bg-surface border border-border w-full max-w-lg rounded-xl shadow-2xl p-6 relative">
+            <h3 className="text-lg font-semibold text-foreground mb-2">
               {editingItem ? 'Editar Ítem' : 'Añadir Nuevo Ítem'}
             </h3>
-            <p className="text-xs text-neutral-400 mb-6">
-              Ingresa los datos del ítem del presupuesto.
-            </p>
+            <p className="text-xs text-muted mb-6">Ingresa los datos del ítem del presupuesto.</p>
 
             <form onSubmit={handleSaveItem} className="space-y-4">
               <div>
-                <label
-                  htmlFor="chapter"
-                  className="block text-xs text-neutral-300 font-medium mb-1.5"
-                >
+                <label htmlFor="chapter" className="block text-xs text-muted font-medium mb-1.5">
                   Capítulo *
                 </label>
                 <input
@@ -453,7 +448,7 @@ export default function PresupuestoContratoPage() {
                   type="text"
                   required
                   placeholder="Ej: Capítulo 1: Cimentación"
-                  className="bg-neutral-900 border border-neutral-800 focus:border-primary text-white rounded-lg px-3 py-2 outline-none w-full text-sm"
+                  className="bg-input border border-border focus:border-primary text-foreground rounded-lg px-3 py-2 outline-none w-full text-sm"
                   value={chapter}
                   onChange={(e) => setChapter(e.target.value)}
                   disabled={saving}
@@ -462,10 +457,7 @@ export default function PresupuestoContratoPage() {
 
               <div className="grid grid-cols-3 gap-4">
                 <div className="col-span-2">
-                  <label
-                    htmlFor="itemCode"
-                    className="block text-xs text-neutral-300 font-medium mb-1.5"
-                  >
+                  <label htmlFor="itemCode" className="block text-xs text-muted font-medium mb-1.5">
                     Código del Ítem *
                   </label>
                   <input
@@ -473,22 +465,19 @@ export default function PresupuestoContratoPage() {
                     type="text"
                     required
                     placeholder="Ej: 1.1.1"
-                    className="bg-neutral-900 border border-neutral-800 focus:border-primary text-white rounded-lg px-3 py-2 outline-none w-full text-sm"
+                    className="bg-input border border-border focus:border-primary text-foreground rounded-lg px-3 py-2 outline-none w-full text-sm"
                     value={itemCode}
                     onChange={(e) => setItemCode(e.target.value)}
                     disabled={saving}
                   />
                 </div>
                 <div>
-                  <label
-                    htmlFor="unit"
-                    className="block text-xs text-neutral-300 font-medium mb-1.5"
-                  >
+                  <label htmlFor="unit" className="block text-xs text-muted font-medium mb-1.5">
                     Unidad *
                   </label>
                   <select
                     id="unit"
-                    className="bg-neutral-900 border border-neutral-800 focus:border-primary text-white rounded-lg px-3 py-2 outline-none w-full text-sm"
+                    className="bg-input border border-border focus:border-primary text-foreground rounded-lg px-3 py-2 outline-none w-full text-sm"
                     value={unit}
                     onChange={(e) => setUnit(e.target.value)}
                     disabled={saving}
@@ -506,7 +495,7 @@ export default function PresupuestoContratoPage() {
               <div>
                 <label
                   htmlFor="description"
-                  className="block text-xs text-neutral-300 font-medium mb-1.5"
+                  className="block text-xs text-muted font-medium mb-1.5"
                 >
                   Descripción del Concepto *
                 </label>
@@ -515,7 +504,7 @@ export default function PresupuestoContratoPage() {
                   rows={3}
                   required
                   placeholder="Ej: Excavación manual en material común..."
-                  className="bg-neutral-900 border border-neutral-800 focus:border-primary text-white rounded-lg px-3 py-2 outline-none w-full text-sm resize-none"
+                  className="bg-input border border-border focus:border-primary text-foreground rounded-lg px-3 py-2 outline-none w-full text-sm resize-none"
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
                   disabled={saving}
@@ -524,10 +513,7 @@ export default function PresupuestoContratoPage() {
 
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label
-                    htmlFor="quantity"
-                    className="block text-xs text-neutral-300 font-medium mb-1.5"
-                  >
+                  <label htmlFor="quantity" className="block text-xs text-muted font-medium mb-1.5">
                     Cantidad contratada *
                   </label>
                   <input
@@ -536,7 +522,7 @@ export default function PresupuestoContratoPage() {
                     step="0.001"
                     required
                     placeholder="150"
-                    className="bg-neutral-900 border border-neutral-800 focus:border-primary text-white rounded-lg px-3 py-2 outline-none w-full text-sm"
+                    className="bg-input border border-border focus:border-primary text-foreground rounded-lg px-3 py-2 outline-none w-full text-sm"
                     value={quantity}
                     onChange={(e) => setQuantity(e.target.value)}
                     disabled={saving}
@@ -545,7 +531,7 @@ export default function PresupuestoContratoPage() {
                 <div>
                   <label
                     htmlFor="unitPrice"
-                    className="block text-xs text-neutral-300 font-medium mb-1.5"
+                    className="block text-xs text-muted font-medium mb-1.5"
                   >
                     Precio unitario contractual (COP) *
                   </label>
@@ -554,7 +540,7 @@ export default function PresupuestoContratoPage() {
                     type="number"
                     required
                     placeholder="45000"
-                    className="bg-neutral-900 border border-neutral-800 focus:border-primary text-white rounded-lg px-3 py-2 outline-none w-full text-sm"
+                    className="bg-input border border-border focus:border-primary text-foreground rounded-lg px-3 py-2 outline-none w-full text-sm"
                     value={unitPrice}
                     onChange={(e) => setUnitPrice(e.target.value)}
                     disabled={saving}
@@ -562,11 +548,11 @@ export default function PresupuestoContratoPage() {
                 </div>
               </div>
 
-              <div className="flex items-center justify-end gap-3 pt-4 border-t border-neutral-800">
+              <div className="flex items-center justify-end gap-3 pt-4 border-t border-border">
                 <button
                   type="button"
                   onClick={() => setShowModal(false)}
-                  className="bg-neutral-800 text-neutral-200 hover:bg-neutral-700 font-semibold px-4 py-2 rounded-lg text-sm cursor-pointer border border-neutral-700"
+                  className="bg-surface-hover text-muted hover:bg-surface-hover font-semibold px-4 py-2 rounded-lg text-sm cursor-pointer border border-border"
                   disabled={saving}
                 >
                   Cancelar

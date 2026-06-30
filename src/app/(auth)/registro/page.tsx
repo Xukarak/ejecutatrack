@@ -54,16 +54,16 @@ export default function RegistroPage() {
       <div className="w-full max-w-md space-y-8">
         {/* Marca/Logo */}
         <div className="text-center">
-          <h1 className="text-3xl font-bold tracking-tight text-white">
+          <h1 className="text-3xl font-bold tracking-tight text-foreground">
             Ejecuta<span className="text-primary">Track</span>
           </h1>
-          <p className="mt-2 text-sm text-neutral-400">Únete a la plataforma de control de obras</p>
+          <p className="mt-2 text-sm text-muted">Únete a la plataforma de control de obras</p>
         </div>
 
         {/* Tarjeta de Formulario */}
-        <div className="bg-surface border border-neutral-800 rounded-xl p-8 shadow-xl">
-          <h2 className="text-xl font-semibold text-white mb-2">Crear Cuenta</h2>
-          <p className="text-sm text-neutral-400 mb-6">Regístrate para gestionar tus contratos</p>
+        <div className="bg-surface border border-border rounded-xl p-8 shadow-xl">
+          <h2 className="text-xl font-semibold text-foreground mb-2">Crear Cuenta</h2>
+          <p className="text-sm text-muted mb-6">Regístrate para gestionar tus contratos</p>
 
           {/* Mensaje de Error */}
           {error && (
@@ -75,7 +75,7 @@ export default function RegistroPage() {
           <form className="space-y-5" onSubmit={handleSubmit}>
             {/* Campo: Nombre Completo */}
             <div>
-              <label htmlFor="fullName" className="block text-sm font-medium text-neutral-200 mb-2">
+              <label htmlFor="fullName" className="block text-sm font-medium text-muted mb-2">
                 Nombre completo *
               </label>
               <input
@@ -83,7 +83,7 @@ export default function RegistroPage() {
                 name="fullName"
                 type="text"
                 required
-                className="bg-neutral-900 border border-neutral-800 focus:border-primary focus:ring-1 focus:ring-primary text-white placeholder-neutral-500 rounded-lg px-4 py-2.5 outline-none w-full transition-all duration-200 text-sm"
+                className="bg-input border border-border focus:border-primary focus:ring-1 focus:ring-primary text-foreground placeholder-subtle rounded-lg px-4 py-2.5 outline-none w-full transition-all duration-200 text-sm"
                 placeholder="Ing. Carlos Mendoza"
                 value={fullName}
                 onChange={(e) => setFullName(e.target.value)}
@@ -93,7 +93,7 @@ export default function RegistroPage() {
 
             {/* Campo: Correo */}
             <div>
-              <label htmlFor="email" className="block text-sm font-medium text-neutral-200 mb-2">
+              <label htmlFor="email" className="block text-sm font-medium text-muted mb-2">
                 Correo electrónico *
               </label>
               <input
@@ -101,7 +101,7 @@ export default function RegistroPage() {
                 name="email"
                 type="email"
                 required
-                className="bg-neutral-900 border border-neutral-800 focus:border-primary focus:ring-1 focus:ring-primary text-white placeholder-neutral-500 rounded-lg px-4 py-2.5 outline-none w-full transition-all duration-200 text-sm"
+                className="bg-input border border-border focus:border-primary focus:ring-1 focus:ring-primary text-foreground placeholder-subtle rounded-lg px-4 py-2.5 outline-none w-full transition-all duration-200 text-sm"
                 placeholder="ingeniero@constructora.com"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
@@ -111,7 +111,7 @@ export default function RegistroPage() {
 
             {/* Campo: Contraseña */}
             <div>
-              <label htmlFor="password" className="block text-sm font-medium text-neutral-200 mb-2">
+              <label htmlFor="password" className="block text-sm font-medium text-muted mb-2">
                 Contraseña (mínimo 6 caracteres) *
               </label>
               <input
@@ -119,7 +119,7 @@ export default function RegistroPage() {
                 name="password"
                 type="password"
                 required
-                className="bg-neutral-900 border border-neutral-800 focus:border-primary focus:ring-1 focus:ring-primary text-white placeholder-neutral-500 rounded-lg px-4 py-2.5 outline-none w-full transition-all duration-200 text-sm"
+                className="bg-input border border-border focus:border-primary focus:ring-1 focus:ring-primary text-foreground placeholder-subtle rounded-lg px-4 py-2.5 outline-none w-full transition-all duration-200 text-sm"
                 placeholder="••••••••"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
@@ -129,13 +129,13 @@ export default function RegistroPage() {
 
             {/* Campo: Rol */}
             <div>
-              <label htmlFor="role" className="block text-sm font-medium text-neutral-200 mb-2">
+              <label htmlFor="role" className="block text-sm font-medium text-muted mb-2">
                 Rol en el sistema
               </label>
               <select
                 id="role"
                 name="role"
-                className="bg-neutral-900 border border-neutral-800 focus:border-primary focus:ring-1 focus:ring-primary text-white rounded-lg px-4 py-2.5 outline-none w-full transition-all duration-200 text-sm"
+                className="bg-input border border-border focus:border-primary focus:ring-1 focus:ring-primary text-foreground rounded-lg px-4 py-2.5 outline-none w-full transition-all duration-200 text-sm"
                 value={role}
                 onChange={(e) => setRole(e.target.value as UserRole)}
                 disabled={loading}
@@ -185,7 +185,7 @@ export default function RegistroPage() {
 
           {/* Enlace a Login */}
           <div className="mt-6 text-center text-sm">
-            <span className="text-neutral-400">¿Ya tienes cuenta? </span>
+            <span className="text-muted">¿Ya tienes cuenta? </span>
             <Link href="/login" className="text-primary hover:underline font-medium">
               Inicia sesión aquí
             </Link>

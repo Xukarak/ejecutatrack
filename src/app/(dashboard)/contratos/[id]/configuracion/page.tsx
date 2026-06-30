@@ -255,7 +255,7 @@ export default function ConfiguracionContratoPage() {
       {/* Enlace para volver */}
       <Link
         href="/"
-        className="text-xs text-neutral-400 hover:text-primary mb-6 flex items-center gap-1.5 transition-colors"
+        className="text-xs text-muted hover:text-primary mb-6 flex items-center gap-1.5 transition-colors"
       >
         <svg
           xmlns="http://www.w3.org/2000/svg"
@@ -279,13 +279,13 @@ export default function ConfiguracionContratoPage() {
         <div className="mb-8 flex items-start justify-between gap-4">
           <div>
             <h1 className="text-2xl font-bold">{contract.name}</h1>
-            <p className="text-sm text-neutral-400 mt-1">
+            <p className="text-sm text-muted mt-1">
               Configuración técnica-financiera, porcentajes de AIU y deducciones de ley
             </p>
           </div>
           <Link
             href={`/contratos/${id}/editar`}
-            className="flex-none bg-neutral-800 text-neutral-200 hover:bg-neutral-700 border border-neutral-700 font-medium px-4 py-2 rounded-lg transition-all text-sm cursor-pointer"
+            className="flex-none bg-surface-hover text-muted hover:bg-surface-hover border border-border font-medium px-4 py-2 rounded-lg transition-all text-sm cursor-pointer"
           >
             Editar contrato
           </Link>
@@ -321,19 +321,19 @@ export default function ConfiguracionContratoPage() {
       )}
 
       {loading ? (
-        <div className="bg-surface border border-neutral-800 rounded-xl p-8 h-80 animate-pulse" />
+        <div className="bg-surface border border-border rounded-xl p-8 h-80 animate-pulse" />
       ) : (
         <form onSubmit={handleSubmit} className="flex flex-col gap-8">
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 items-start">
             {/* Bloque AIU e IVA (1/3 columnas) */}
-            <div className="bg-surface border border-neutral-800 rounded-xl p-6 flex flex-col gap-5 shadow-lg lg:col-span-1">
-              <h2 className="text-base font-semibold text-white border-b border-neutral-800 pb-3 flex items-center gap-2">
+            <div className="bg-surface border border-border rounded-xl p-6 flex flex-col gap-5 shadow-lg lg:col-span-1">
+              <h2 className="text-base font-semibold text-foreground border-b border-border pb-3 flex items-center gap-2">
                 Porcentajes AIU / IVA
               </h2>
 
               {/* Administración */}
               <div>
-                <label className="block text-xs font-medium text-neutral-300 mb-2">
+                <label className="block text-xs font-medium text-muted mb-2">
                   Administración (%)
                 </label>
                 <input
@@ -342,7 +342,7 @@ export default function ConfiguracionContratoPage() {
                   min="0"
                   max="100"
                   required
-                  className="bg-neutral-900 border border-neutral-800 focus:border-primary focus:ring-1 focus:ring-primary text-white rounded-lg px-3 py-2 outline-none w-full transition-all duration-200 text-sm disabled:opacity-50"
+                  className="bg-input border border-border focus:border-primary focus:ring-1 focus:ring-primary text-foreground rounded-lg px-3 py-2 outline-none w-full transition-all duration-200 text-sm disabled:opacity-50"
                   value={adminPct}
                   onChange={(e) => setAdminPct(e.target.value)}
                   disabled={saving || !isDirector}
@@ -351,16 +351,14 @@ export default function ConfiguracionContratoPage() {
 
               {/* Imprevistos */}
               <div>
-                <label className="block text-xs font-medium text-neutral-300 mb-2">
-                  Imprevistos (%)
-                </label>
+                <label className="block text-xs font-medium text-muted mb-2">Imprevistos (%)</label>
                 <input
                   type="number"
                   step="0.01"
                   min="0"
                   max="100"
                   required
-                  className="bg-neutral-900 border border-neutral-800 focus:border-primary focus:ring-1 focus:ring-primary text-white rounded-lg px-3 py-2 outline-none w-full transition-all duration-200 text-sm disabled:opacity-50"
+                  className="bg-input border border-border focus:border-primary focus:ring-1 focus:ring-primary text-foreground rounded-lg px-3 py-2 outline-none w-full transition-all duration-200 text-sm disabled:opacity-50"
                   value={imprevistosPct}
                   onChange={(e) => setImprevistosPct(e.target.value)}
                   disabled={saving || !isDirector}
@@ -369,16 +367,14 @@ export default function ConfiguracionContratoPage() {
 
               {/* Utilidad */}
               <div>
-                <label className="block text-xs font-medium text-neutral-300 mb-2">
-                  Utilidad (%)
-                </label>
+                <label className="block text-xs font-medium text-muted mb-2">Utilidad (%)</label>
                 <input
                   type="number"
                   step="0.01"
                   min="0"
                   max="100"
                   required
-                  className="bg-neutral-900 border border-neutral-800 focus:border-primary focus:ring-1 focus:ring-primary text-white rounded-lg px-3 py-2 outline-none w-full transition-all duration-200 text-sm disabled:opacity-50"
+                  className="bg-input border border-border focus:border-primary focus:ring-1 focus:ring-primary text-foreground rounded-lg px-3 py-2 outline-none w-full transition-all duration-200 text-sm disabled:opacity-50"
                   value={utilidadPct}
                   onChange={(e) => setUtilidadPct(e.target.value)}
                   disabled={saving || !isDirector}
@@ -387,8 +383,8 @@ export default function ConfiguracionContratoPage() {
 
               {/* IVA */}
               <div>
-                <label className="block text-xs font-medium text-neutral-300 mb-2">
-                  IVA (%) <span className="text-neutral-500">(Sobre Utilidad AIU)</span>
+                <label className="block text-xs font-medium text-muted mb-2">
+                  IVA (%) <span className="text-subtle">(Sobre Utilidad AIU)</span>
                 </label>
                 <input
                   type="number"
@@ -396,7 +392,7 @@ export default function ConfiguracionContratoPage() {
                   min="0"
                   max="100"
                   required
-                  className="bg-neutral-900 border border-neutral-800 focus:border-primary focus:ring-1 focus:ring-primary text-white rounded-lg px-3 py-2 outline-none w-full transition-all duration-200 text-sm disabled:opacity-50"
+                  className="bg-input border border-border focus:border-primary focus:ring-1 focus:ring-primary text-foreground rounded-lg px-3 py-2 outline-none w-full transition-all duration-200 text-sm disabled:opacity-50"
                   value={ivaPct}
                   onChange={(e) => setIvaPct(e.target.value)}
                   disabled={saving || !isDirector}
@@ -405,9 +401,9 @@ export default function ConfiguracionContratoPage() {
             </div>
 
             {/* Bloque Deducciones de Lista (2/3 columnas) */}
-            <div className="bg-surface border border-neutral-800 rounded-xl p-6 flex flex-col gap-5 shadow-lg lg:col-span-2">
-              <div className="flex items-center justify-between border-b border-neutral-800 pb-3">
-                <h2 className="text-base font-semibold text-white">
+            <div className="bg-surface border border-border rounded-xl p-6 flex flex-col gap-5 shadow-lg lg:col-span-2">
+              <div className="flex items-center justify-between border-b border-border pb-3">
+                <h2 className="text-base font-semibold text-foreground">
                   Deducciones Variables (Lista)
                 </h2>
                 <button
@@ -421,7 +417,7 @@ export default function ConfiguracionContratoPage() {
               </div>
 
               {deductions.length === 0 ? (
-                <div className="py-8 text-center text-sm text-neutral-500 border border-dashed border-neutral-800 rounded-xl bg-neutral-950/20">
+                <div className="py-8 text-center text-sm text-subtle border border-dashed border-border rounded-xl bg-surface">
                   No has configurado deducciones variables para este contrato.
                   {isDirector && (
                     <>
@@ -436,18 +432,18 @@ export default function ConfiguracionContratoPage() {
                   {deductions.map((d) => (
                     <div
                       key={d.tempId}
-                      className="flex flex-col md:flex-row md:items-center gap-3 bg-neutral-950/40 p-4 border border-neutral-850 rounded-xl relative"
+                      className="flex flex-col md:flex-row md:items-center gap-3 bg-surface p-4 border border-border rounded-xl relative"
                     >
                       {/* Nombre */}
                       <div className="flex-1">
-                        <label className="block text-[10px] text-neutral-500 font-medium mb-1 uppercase tracking-wider">
+                        <label className="block text-[10px] text-subtle font-medium mb-1 uppercase tracking-wider">
                           Concepto
                         </label>
                         <input
                           type="text"
                           required
                           placeholder="Ej: Retención en la fuente"
-                          className="bg-neutral-900 border border-neutral-800 focus:border-primary text-white rounded-lg px-3 py-1.5 outline-none w-full text-sm disabled:opacity-50"
+                          className="bg-input border border-border focus:border-primary text-foreground rounded-lg px-3 py-1.5 outline-none w-full text-sm disabled:opacity-50"
                           value={d.name}
                           onChange={(e) => handleDeductionChange(d.tempId, 'name', e.target.value)}
                           disabled={saving || !isDirector}
@@ -456,7 +452,7 @@ export default function ConfiguracionContratoPage() {
 
                       {/* Porcentaje */}
                       <div className="w-full md:w-28">
-                        <label className="block text-[10px] text-neutral-500 font-medium mb-1 uppercase tracking-wider">
+                        <label className="block text-[10px] text-subtle font-medium mb-1 uppercase tracking-wider">
                           Porcentaje (%)
                         </label>
                         <input
@@ -466,7 +462,7 @@ export default function ConfiguracionContratoPage() {
                           max="100"
                           required
                           placeholder="2.5"
-                          className="bg-neutral-900 border border-neutral-800 focus:border-primary text-white rounded-lg px-3 py-1.5 outline-none w-full text-sm disabled:opacity-50"
+                          className="bg-input border border-border focus:border-primary text-foreground rounded-lg px-3 py-1.5 outline-none w-full text-sm disabled:opacity-50"
                           value={d.percentage}
                           onChange={(e) =>
                             handleDeductionChange(d.tempId, 'percentage', e.target.value)
@@ -477,11 +473,11 @@ export default function ConfiguracionContratoPage() {
 
                       {/* Base de cálculo */}
                       <div className="w-full md:w-44">
-                        <label className="block text-[10px] text-neutral-500 font-medium mb-1 uppercase tracking-wider">
+                        <label className="block text-[10px] text-subtle font-medium mb-1 uppercase tracking-wider">
                           Base de Cálculo
                         </label>
                         <select
-                          className="bg-neutral-900 border border-neutral-800 focus:border-primary text-white rounded-lg px-3 py-1.5 outline-none w-full text-sm disabled:opacity-50"
+                          className="bg-input border border-border focus:border-primary text-foreground rounded-lg px-3 py-1.5 outline-none w-full text-sm disabled:opacity-50"
                           value={d.base}
                           onChange={(e) =>
                             handleDeductionChange(d.tempId, 'base', e.target.value as DeductionBase)
@@ -524,11 +520,11 @@ export default function ConfiguracionContratoPage() {
           </div>
 
           {/* Acciones */}
-          <div className="flex items-center justify-end gap-4 mt-2 border-t border-neutral-850 pt-6">
+          <div className="flex items-center justify-end gap-4 mt-2 border-t border-border pt-6">
             <button
               type="button"
               onClick={() => router.push('/')}
-              className="bg-neutral-800 text-neutral-200 hover:bg-neutral-700 font-semibold px-5 py-2.5 rounded-lg transition-all text-sm cursor-pointer border border-neutral-700 disabled:opacity-50"
+              className="bg-surface-hover text-muted hover:bg-surface-hover font-semibold px-5 py-2.5 rounded-lg transition-all text-sm cursor-pointer border border-border disabled:opacity-50"
               disabled={saving}
             >
               {isDirector ? 'Cancelar' : 'Volver'}
@@ -568,8 +564,8 @@ export default function ConfiguracionContratoPage() {
       )}
 
       {/* Panel de Colaboradores (Membresía) */}
-      <div className="mt-12 bg-surface border border-neutral-800 rounded-xl p-6 shadow-lg">
-        <h2 className="text-base font-semibold text-white border-b border-neutral-800 pb-3 mb-6 flex items-center gap-2">
+      <div className="mt-12 bg-surface border border-border rounded-xl p-6 shadow-lg">
+        <h2 className="text-base font-semibold text-foreground border-b border-border pb-3 mb-6 flex items-center gap-2">
           <svg
             xmlns="http://www.w3.org/2000/svg"
             fill="none"
@@ -588,9 +584,9 @@ export default function ConfiguracionContratoPage() {
         </h2>
 
         {/* Listado de Miembros */}
-        <div className="overflow-x-auto rounded-lg border border-neutral-800 bg-neutral-950/20">
-          <table className="w-full text-sm text-left text-neutral-450">
-            <thead className="text-xs uppercase bg-neutral-900/60 text-neutral-400 border-b border-neutral-800 font-semibold tracking-wider">
+        <div className="overflow-x-auto rounded-lg border border-border bg-surface">
+          <table className="w-full text-sm text-left text-subtle">
+            <thead className="text-xs uppercase bg-surface-hover text-muted border-b border-border font-semibold tracking-wider">
               <tr>
                 <th scope="col" className="px-6 py-3.5">
                   ID del Miembro
@@ -603,10 +599,10 @@ export default function ConfiguracionContratoPage() {
                 </th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-neutral-800/50">
+            <tbody className="divide-y divide-border">
               {members.map((member) => (
-                <tr key={member.id} className="hover:bg-neutral-900/20 transition-colors">
-                  <td className="px-6 py-4 text-white font-medium">
+                <tr key={member.id} className="hover:bg-surface-hover transition-colors">
+                  <td className="px-6 py-4 text-foreground font-medium">
                     <div className="flex flex-col gap-0.5">
                       <span>{member.user_id}</span>
                       {member.user_id === currentUserId && (
@@ -614,9 +610,7 @@ export default function ConfiguracionContratoPage() {
                       )}
                     </div>
                   </td>
-                  <td className="px-6 py-4 capitalize text-neutral-300 font-medium">
-                    {member.role}
-                  </td>
+                  <td className="px-6 py-4 capitalize text-muted font-medium">{member.role}</td>
                   <td className="px-6 py-4 text-right">
                     {isDirector && member.user_id !== currentUserId && (
                       <button
@@ -637,11 +631,13 @@ export default function ConfiguracionContratoPage() {
         {isDirector && (
           <form
             onSubmit={handleInviteMember}
-            className="mt-8 pt-6 border-t border-neutral-800 flex flex-col md:flex-row md:items-end gap-4 bg-neutral-950/40 p-5 rounded-xl border border-neutral-850"
+            className="mt-8 pt-6 border-t border-border flex flex-col md:flex-row md:items-end gap-4 bg-surface p-5 rounded-xl border border-border"
           >
             <div className="flex-1">
-              <h3 className="text-sm font-semibold text-white mb-1">Invitar nuevo colaborador</h3>
-              <p className="text-xs text-neutral-400 mb-4">
+              <h3 className="text-sm font-semibold text-foreground mb-1">
+                Invitar nuevo colaborador
+              </h3>
+              <p className="text-xs text-muted mb-4">
                 El colaborador ya debe tener una cuenta registrada con este correo en la app.
               </p>
 
@@ -649,7 +645,7 @@ export default function ConfiguracionContratoPage() {
                 <div className="flex-1">
                   <label
                     htmlFor="inviteEmail"
-                    className="block text-xs font-medium text-neutral-300 mb-1.5"
+                    className="block text-xs font-medium text-muted mb-1.5"
                   >
                     Correo Electrónico *
                   </label>
@@ -658,7 +654,7 @@ export default function ConfiguracionContratoPage() {
                     type="email"
                     required
                     placeholder="residente@constructora.com"
-                    className="bg-neutral-900 border border-neutral-800 focus:border-primary text-white placeholder-neutral-500 rounded-lg px-3 py-2 outline-none w-full text-sm"
+                    className="bg-input border border-border focus:border-primary text-foreground placeholder-subtle rounded-lg px-3 py-2 outline-none w-full text-sm"
                     value={inviteEmail}
                     onChange={(e) => setInviteEmail(e.target.value)}
                     disabled={inviteLoading}
@@ -667,13 +663,13 @@ export default function ConfiguracionContratoPage() {
                 <div className="w-full md:w-48">
                   <label
                     htmlFor="inviteRole"
-                    className="block text-xs font-medium text-neutral-300 mb-1.5"
+                    className="block text-xs font-medium text-muted mb-1.5"
                   >
                     Rol asignado
                   </label>
                   <select
                     id="inviteRole"
-                    className="bg-neutral-900 border border-neutral-800 focus:border-primary text-white rounded-lg px-3 py-2 outline-none w-full text-sm"
+                    className="bg-input border border-border focus:border-primary text-foreground rounded-lg px-3 py-2 outline-none w-full text-sm"
                     value={inviteRole}
                     onChange={(e) => setInviteRole(e.target.value as UserRole)}
                     disabled={inviteLoading}

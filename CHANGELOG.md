@@ -4,6 +4,43 @@ Todos los cambios notables en este proyecto serán documentados en este archivo.
 
 ---
 
+## [v0.4.0] - 2026-06-30 — Cierre Hito 4: Costos Reales
+
+### Añadido
+
+- **Módulo de Costos** (`/contratos/[id]/costos`): registro de egresos por categoría, filtrado por categoría/fecha, y **Costo Real Acumulado (CRA)**. Servicio `costs.ts` con pruebas.
+- **Guard de integridad (PRD §4):** `deleteItem` ahora bloquea el borrado de un ítem del presupuesto si tiene **reportes de avance** o **costos** vinculados (evita pérdida silenciosa de datos por cascada). Con pruebas.
+- Helper `finance.suma` (`decimal.js`) para sumas monetarias con precisión, usado en el CRA.
+
+### Cambiado
+
+- El CRA de la pantalla de costos usa ahora `finance.suma` en vez de `number` nativo.
+
+---
+
+## [v0.4.1] - 2026-06-30 — Migración a tokens (Modo Claro / Campo) completa
+
+### Añadido
+
+- **Sistema de temas** con `next-themes`: tokens semánticos en `globals.css` para 3 temas — **Oscuro (default) · Claro · Campo** (alto contraste para uso en obra). Toggle en la topbar (`ThemeToggle`) y `Providers` en el layout raíz (sin parpadeo / FOUC).
+- Nuevos tokens semánticos: `surface`, `sidebar`, `muted`, `subtle`, `border`, `input` (además de los existentes).
+- `docs/design/TOKEN_MIGRATION.md`: tabla de mapeo y checklist.
+
+### Cambiado
+
+- **Toda la UI migrada a tokens** (funciona en los 3 temas): App Shell, Login, Registro, Dashboard, Crear/Editar contrato, Configuración, Presupuesto, Programación y avance (+ pestañas) y Costos. `grep` confirma 0 clases fijas `neutral-*`/`white` en `src/`.
+
+### Corregido (QA visual)
+
+- **Dashboard:** el "Avance Físico" de cada tarjeta estaba fijo en 0.00%; ahora calcula el avance real ponderado (`avancePonderado`) desde los reportes de avance. Verificado en vivo (ej. 6.67%).
+- **Tema:** confirmado que el toggle Oscuro/Claro/Campo funciona end-to-end (la falla reportada era un dev server iniciado antes de instalar `next-themes`; requiere reiniciar `npm run dev`).
+
+### Pendiente menor
+
+- Decidir si los acentos fijos `red/blue` (estados de error/info) deben volverse tokens semánticos. El modo oscuro sigue siendo el default.
+
+---
+
 ## [v0.3.0] - 2026-06-30 — Cierre Hito 3: Programación y Avance Físico
 
 ### Añadido

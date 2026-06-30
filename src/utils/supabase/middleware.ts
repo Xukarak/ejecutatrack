@@ -35,9 +35,10 @@ export async function updateSession(request: NextRequest) {
   const isAuthPage =
     request.nextUrl.pathname.startsWith('/login') ||
     request.nextUrl.pathname.startsWith('/registro');
+  const isDesignPreview = request.nextUrl.pathname.startsWith('/diseno-preview');
 
   // Redirección si no está autenticado y no es página de autenticación
-  if (!user && !isAuthPage) {
+  if (!user && !isAuthPage && !isDesignPreview) {
     const url = request.nextUrl.clone();
     url.pathname = '/login';
     return NextResponse.redirect(url);

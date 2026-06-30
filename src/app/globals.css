@@ -1,10 +1,17 @@
 @import 'tailwindcss';
 
-:root {
+/* ===== Tokens semánticos — Modo Oscuro (default) ===== */
+:root,
+[data-theme='dark'] {
   --color-background: #0c0d0e;
   --color-foreground: #ffffff;
   --color-surface: #18191b;
   --color-surface-hover: #222326;
+  --color-sidebar: #101113;
+  --color-muted: #a3a8b0;
+  --color-subtle: #6b7280;
+  --color-border: #2e3033;
+  --color-input: #111214;
 
   --color-primary: #d4ff70;
   --color-primary-hover: #c2f05a;
@@ -12,15 +19,64 @@
 
   --color-status-ejecucion-bg: rgba(212, 255, 112, 0.1);
   --color-status-ejecucion-text: #d4ff70;
-
   --color-status-planificacion-bg: #2e3033;
   --color-status-planificacion-text: #a3a8b0;
-
   --color-status-suspendido-bg: rgba(239, 68, 68, 0.1);
   --color-status-suspendido-text: #ef4444;
-
   --color-status-liquidado-bg: rgba(59, 130, 246, 0.1);
   --color-status-liquidado-text: #3b82f6;
+}
+
+/* ===== Modo Claro ===== */
+[data-theme='light'] {
+  --color-background: #f4f6f8;
+  --color-foreground: #0c0d0e;
+  --color-surface: #ffffff;
+  --color-surface-hover: #eef1f4;
+  --color-sidebar: #ffffff;
+  --color-muted: #5b626b;
+  --color-subtle: #8b929b;
+  --color-border: #d8dde3;
+  --color-input: #ffffff;
+
+  --color-primary: #4d7c0f;
+  --color-primary-hover: #3f6a0c;
+  --color-primary-foreground: #ffffff;
+
+  --color-status-ejecucion-bg: rgba(77, 124, 15, 0.12);
+  --color-status-ejecucion-text: #3f6a0c;
+  --color-status-planificacion-bg: #e6e9ee;
+  --color-status-planificacion-text: #5b626b;
+  --color-status-suspendido-bg: rgba(220, 38, 38, 0.1);
+  --color-status-suspendido-text: #dc2626;
+  --color-status-liquidado-bg: rgba(37, 99, 235, 0.1);
+  --color-status-liquidado-text: #2563eb;
+}
+
+/* ===== Modo Campo (alto contraste para uso bajo el sol) ===== */
+[data-theme='field'] {
+  --color-background: #ffffff;
+  --color-foreground: #000000;
+  --color-surface: #ffffff;
+  --color-surface-hover: #f0f0f0;
+  --color-sidebar: #ffffff;
+  --color-muted: #2f2f2f;
+  --color-subtle: #555555;
+  --color-border: #8a8a8a;
+  --color-input: #ffffff;
+
+  --color-primary: #2f5e0a;
+  --color-primary-hover: #264d08;
+  --color-primary-foreground: #ffffff;
+
+  --color-status-ejecucion-bg: rgba(47, 94, 10, 0.15);
+  --color-status-ejecucion-text: #234707;
+  --color-status-planificacion-bg: #e0e0e0;
+  --color-status-planificacion-text: #2f2f2f;
+  --color-status-suspendido-bg: rgba(185, 28, 28, 0.12);
+  --color-status-suspendido-text: #b91c1c;
+  --color-status-liquidado-bg: rgba(30, 64, 175, 0.12);
+  --color-status-liquidado-text: #1e40af;
 }
 
 @theme inline {
@@ -28,6 +84,11 @@
   --color-foreground: var(--color-foreground);
   --color-surface: var(--color-surface);
   --color-surface-hover: var(--color-surface-hover);
+  --color-sidebar: var(--color-sidebar);
+  --color-muted: var(--color-muted);
+  --color-subtle: var(--color-subtle);
+  --color-border: var(--color-border);
+  --color-input: var(--color-input);
 
   --color-primary: var(--color-primary);
   --color-primary-hover: var(--color-primary-hover);
@@ -35,13 +96,10 @@
 
   --color-status-ejecucion-bg: var(--color-status-ejecucion-bg);
   --color-status-ejecucion-text: var(--color-status-ejecucion-text);
-
   --color-status-planificacion-bg: var(--color-status-planificacion-bg);
   --color-status-planificacion-text: var(--color-status-planificacion-text);
-
   --color-status-suspendido-bg: var(--color-status-suspendido-bg);
   --color-status-suspendido-text: var(--color-status-suspendido-text);
-
   --color-status-liquidado-bg: var(--color-status-liquidado-bg);
   --color-status-liquidado-text: var(--color-status-liquidado-text);
 

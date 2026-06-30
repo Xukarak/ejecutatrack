@@ -9,6 +9,7 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 export interface MockResult {
   data?: unknown;
   error?: { message: string } | null;
+  count?: number;
 }
 
 export function createMockClient(
