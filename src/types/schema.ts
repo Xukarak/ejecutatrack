@@ -60,6 +60,17 @@ export interface ScheduleEntry {
   created_at?: string;
 }
 
+export interface ProgressReport {
+  id: string;
+  item_id: string;
+  report_date: string;
+  quantity: number;
+  reported_by?: string | null;
+  evidence_url?: string | null;
+  observations?: string | null;
+  created_at?: string;
+}
+
 export interface TaxSettings {
   contract_id: string;
   iva_pct: number;
@@ -75,5 +86,28 @@ export interface ContractDeduction {
   name: string;
   percentage: number;
   base: DeductionBase;
+  created_at?: string;
+}
+
+export type CostCategory =
+  | 'materiales'
+  | 'mano_obra'
+  | 'equipos'
+  | 'transporte'
+  | 'seguridad_social'
+  | 'administrativos'
+  | 'otros';
+
+export interface CostRecord {
+  id: string;
+  contract_id: string;
+  item_id?: string | null;
+  date: string;
+  category: CostCategory;
+  concept: string;
+  value: number;
+  provider?: string | null;
+  support_url?: string | null;
+  observations?: string | null;
   created_at?: string;
 }

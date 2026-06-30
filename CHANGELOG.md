@@ -4,6 +4,23 @@ Todos los cambios notables en este proyecto serán documentados en este archivo.
 
 ---
 
+## [v0.3.0] - 2026-06-30 — Cierre Hito 3: Programación y Avance Físico
+
+### Añadido
+
+- **Avance físico real** (`progress_reports`): servicio `progress.ts` (con pruebas) y UI para reportar cantidad ejecutada por ítem, ver acumulado, % por ítem, avance general ponderado y alerta de "Mayor Cantidad Ejecutada".
+- **Comparación Planeado vs. Real**: avance programado a la fecha vs. avance real + **desviación de cronograma** (adelanto/atraso).
+- Helpers en `finance.ts`: `avancePonderado`, `desviacionCronograma`, `curvaAcumulada` (todos con `decimal.js`, con pruebas).
+- La sección "Programación y avance" es ahora **una pantalla con pestañas** (Planeado · Avance · Comparación).
+
+### Cambiado
+
+- "Programación y avance" se **habilitó en el App Shell** (antes "pronto"/ruta huérfana).
+- La **Curva S** de la pantalla de programación usa ahora `finance.curvaAcumulada` (precisión decimal) en vez de `number` nativo.
+- `schedule.test.ts` ahora prueba el **código real** (`finance.curvaAcumulada`) en lugar de una función duplicada en el test.
+
+---
+
 ## [v0.2.0] - 2026-06-29 — Cierre Hito 2: Presupuesto e Ítems
 
 ### Añadido

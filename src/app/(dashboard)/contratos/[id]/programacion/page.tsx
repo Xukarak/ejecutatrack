@@ -8,7 +8,10 @@ import { getContractById, getContractMembers } from '@/services/contracts';
 import { getItems } from '@/services/items';
 import { getScheduleEntries, saveScheduleEntries } from '@/services/schedule';
 import { getCurrentUser } from '@/services/auth';
+import { curvaAcumulada, type CurvaEntrada } from '@/lib/finance';
 import { Contract, ContractItem, ScheduleEntry } from '@/types/schema';
+import AvanceTab from '@/components/programacion/AvanceTab';
+import ComparacionTab from '@/components/programacion/ComparacionTab';
 
 interface PeriodMonth {
   yearMonth: string; // Ej: '2026-06'
@@ -29,7 +32,10 @@ export default function ProgramacionContratoPage() {
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
 
-  // Pestaña activa: 'cronograma' o 'curvas'
+  // Sección activa: Planeado · Avance real · Comparación
+  const [section, setSection] = useState<'planeado' | 'avance' | 'comparacion'>('planeado');
+
+  // Sub-pestaña dentro de Planeado: 'cronograma' o 'curvas'
   const [activeTab, setActiveTab] = useState<'cronograma' | 'curvas'>('cronograma');
 
   // Estado local para los inputs de la grilla: Record<itemId_yearMonth, string>
@@ -192,39 +198,34 @@ export default function ProgramacionContratoPage() {
   const curveData = useMemo(() => {
     if (monthsInterval.length === 0 || items.length === 0) return [];
 
-    const totalPresupuesto = items.reduce((acc, curr) => acc + (curr.total_value || 0), 0);
-    if (totalPresupuesto === 0) return [];
-
-    let accumulatedValue = 0;
-    const points = [];
-
-    // Punto inicial (mes cero o partida de avance)
-    points.push({
-      label: 'Inicio',
-      percentage: 0,
-      accumulated: 0,
-    });
-
-    for (const period of monthsInterval) {
-      let monthlyValue = 0;
-
-      for (const item of items) {
+    // Construir las entradas de la grilla para el helper de finanzas (precisión decimal)
+    const entradas: CurvaEntrada[] = [];
+    for (const item of items) {
+      for (const period of monthsInterval) {
         const valStr = gridValues[`${item.id}_${period.yearMonth}`];
         const qty = valStr ? parseFloat(valStr) : 0;
         if (!isNaN(qty) && qty > 0) {
-          monthlyValue += qty * item.unit_value;
+          entradas.push({ itemId: item.id, periodo: period.yearMonth, cantidad: qty });
         }
       }
-
-      accumulatedValue += monthlyValue;
-      const percentage = (accumulatedValue / totalPresupuesto) * 100;
-
-      points.push({
-        label: period.label,
-        percentage: Math.min(percentage, 100), // Topear en 100%
-        accumulated: accumulatedValue,
-      });
     }
+
+    const curva = curvaAcumulada(
+      items.map((i) => ({ id: i.id, cantidadContratada: i.quantity, valorUnitario: i.unit_value })),
+      monthsInterval.map((p) => p.yearMonth),
+      entradas,
+    );
+    if (curva.length === 0) return [];
+
+    // Punto inicial + puntos por periodo (con etiqueta legible)
+    const points = [{ label: 'Inicio', percentage: 0, accumulated: 0 }];
+    curva.forEach((pt, idx) => {
+      points.push({
+        label: monthsInterval[idx].label,
+        percentage: pt.porcentaje.toNumber(),
+        accumulated: pt.acumulado.toNumber(),
+      });
+    });
 
     return points;
   }, [monthsInterval, items, gridValues]);
@@ -308,312 +309,353 @@ export default function ProgramacionContratoPage() {
         </div>
       )}
 
-      {/* Selector de Pestañas */}
-      <div className="flex border-b border-neutral-800 mb-8 gap-4">
+      {/* Pestañas de sección: Planeado · Avance real · Comparación */}
+      <div className="flex border-b border-neutral-800 mb-8 gap-6">
         <button
-          onClick={() => {
-            setActiveTab('cronograma');
-            setHoveredPoint(null);
-          }}
+          onClick={() => setSection('planeado')}
           className={`pb-3 text-sm font-semibold transition-all border-b-2 cursor-pointer ${
-            activeTab === 'cronograma'
+            section === 'planeado'
               ? 'border-primary text-primary'
               : 'border-transparent text-neutral-400 hover:text-white'
           }`}
         >
-          Cronograma Planeado
+          Planeado
         </button>
         <button
-          onClick={() => setActiveTab('curvas')}
+          onClick={() => setSection('avance')}
           className={`pb-3 text-sm font-semibold transition-all border-b-2 cursor-pointer ${
-            activeTab === 'curvas'
+            section === 'avance'
               ? 'border-primary text-primary'
               : 'border-transparent text-neutral-400 hover:text-white'
           }`}
         >
-          Curva S Planeada
+          Avance real
+        </button>
+        <button
+          onClick={() => setSection('comparacion')}
+          className={`pb-3 text-sm font-semibold transition-all border-b-2 cursor-pointer ${
+            section === 'comparacion'
+              ? 'border-primary text-primary'
+              : 'border-transparent text-neutral-400 hover:text-white'
+          }`}
+        >
+          Comparación
         </button>
       </div>
 
-      {/* Notificaciones */}
-      {success && (
-        <div className="mb-6 p-4 rounded-lg bg-status-ejecucion-bg border border-primary/20 text-status-ejecucion-text text-sm flex items-center gap-2">
-          <svg
-            xmlns="http://www.w3.org/2000/svg"
-            fill="none"
-            viewBox="0 0 24 24"
-            strokeWidth="2.5"
-            stroke="currentColor"
-            className="w-5 h-5"
-          >
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
-            />
-          </svg>
-          {success}
-        </div>
-      )}
+      {section === 'avance' && <AvanceTab contractId={id} />}
+      {section === 'comparacion' && <ComparacionTab contractId={id} />}
 
-      {error && (
-        <div className="mb-6 p-4 rounded-lg bg-status-suspendido-bg border border-red-500/20 text-status-suspendido-text text-sm">
-          {error}
-        </div>
-      )}
-
-      {loading ? (
-        <div className="bg-surface border border-neutral-800 rounded-xl p-8 h-80 animate-pulse" />
-      ) : activeTab === 'cronograma' ? (
-        /* VISTA 1: CRONOGRAMA */
-        <div className="flex flex-col gap-6">
-          <div className="bg-surface border border-neutral-800 rounded-xl p-6 shadow-lg overflow-x-auto">
-            <h2 className="text-base font-semibold text-white border-b border-neutral-800 pb-3 mb-6">
-              Distribución Mensual del Presupuesto
-            </h2>
-
-            {items.length === 0 ? (
-              <div className="py-8 text-center text-sm text-neutral-500">
-                Primero debes registrar ítems en la pestaña de presupuesto de este contrato.
-              </div>
-            ) : (
-              <table className="w-full text-sm text-left text-neutral-400 min-w-[700px]">
-                <thead className="text-xs uppercase bg-neutral-900/60 text-neutral-400 border-b border-neutral-800 font-semibold tracking-wider">
-                  <tr>
-                    <th scope="col" className="px-4 py-3.5 w-24">
-                      Código
-                    </th>
-                    <th scope="col" className="px-4 py-3.5 w-60">
-                      Descripción
-                    </th>
-                    <th scope="col" className="px-4 py-3.5 text-right w-28">
-                      Cant. Contractual
-                    </th>
-                    <th scope="col" className="px-4 py-3.5 text-center w-20">
-                      Unidad
-                    </th>
-                    {monthsInterval.map((period) => (
-                      <th
-                        key={period.yearMonth}
-                        scope="col"
-                        className="px-4 py-3.5 text-center w-28 whitespace-nowrap"
-                      >
-                        {period.label}
-                      </th>
-                    ))}
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-neutral-800/50">
-                  {items.map((item) => {
-                    // Calcular la suma programada localmente
-                    let programmedSum = 0;
-                    for (const period of monthsInterval) {
-                      const val = gridValues[`${item.id}_${period.yearMonth}`];
-                      if (val) programmedSum += parseFloat(val) || 0;
-                    }
-                    const isExceeded = programmedSum > item.quantity;
-
-                    return (
-                      <tr key={item.id} className="hover:bg-neutral-900/10 transition-colors">
-                        <td className="px-4 py-4 font-semibold text-white">{item.code}</td>
-                        <td
-                          className="px-4 py-4 text-neutral-300 max-w-xs truncate"
-                          title={item.description}
-                        >
-                          {item.description}
-                        </td>
-                        <td className="px-4 py-4 text-right font-medium">
-                          {item.quantity.toLocaleString('es-CO')}
-                        </td>
-                        <td className="px-4 py-4 text-center">{item.unit}</td>
-                        {monthsInterval.map((period) => {
-                          const val = gridValues[`${item.id}_${period.yearMonth}`] || '';
-                          return (
-                            <td key={period.yearMonth} className="px-4 py-2">
-                              <input
-                                type="number"
-                                step="0.001"
-                                placeholder="0.00"
-                                className={`bg-neutral-900/60 border rounded-lg px-2 py-1.5 outline-none w-full text-sm text-center focus:ring-1 focus:ring-primary ${
-                                  isExceeded
-                                    ? 'border-red-500/40 focus:border-red-500'
-                                    : 'border-neutral-800 focus:border-primary'
-                                }`}
-                                value={val}
-                                onChange={(e) =>
-                                  handleGridChange(item.id, period.yearMonth, e.target.value)
-                                }
-                                disabled={saving || !canEdit}
-                              />
-                            </td>
-                          );
-                        })}
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-            )}
+      {section === 'planeado' && (
+        <>
+          {/* Sub-pestañas de Planeado */}
+          <div className="flex border-b border-neutral-800 mb-8 gap-4">
+            <button
+              onClick={() => {
+                setActiveTab('cronograma');
+                setHoveredPoint(null);
+              }}
+              className={`pb-3 text-sm font-semibold transition-all border-b-2 cursor-pointer ${
+                activeTab === 'cronograma'
+                  ? 'border-primary text-primary'
+                  : 'border-transparent text-neutral-400 hover:text-white'
+              }`}
+            >
+              Cronograma Planeado
+            </button>
+            <button
+              onClick={() => setActiveTab('curvas')}
+              className={`pb-3 text-sm font-semibold transition-all border-b-2 cursor-pointer ${
+                activeTab === 'curvas'
+                  ? 'border-primary text-primary'
+                  : 'border-transparent text-neutral-400 hover:text-white'
+              }`}
+            >
+              Curva S Planeada
+            </button>
           </div>
 
-          {/* Acciones */}
-          {canEdit && items.length > 0 && (
-            <div className="flex justify-end gap-4 mt-2 border-t border-neutral-850 pt-6">
-              <button
-                type="button"
-                onClick={loadData}
-                disabled={saving}
-                className="bg-neutral-800 text-neutral-200 hover:bg-neutral-700 font-semibold px-5 py-2.5 rounded-lg transition-all text-sm cursor-pointer border border-neutral-700 disabled:opacity-50"
-              >
-                Descartar cambios
-              </button>
-
-              <button
-                type="button"
-                onClick={handleSave}
-                disabled={saving}
-                className="bg-primary text-primary-foreground hover:bg-primary-hover font-semibold px-5 py-2.5 rounded-lg flex items-center gap-2 transition-all text-sm cursor-pointer disabled:opacity-50 shadow-lg"
-              >
-                {saving ? 'Guardando...' : 'Guardar Programación'}
-              </button>
-            </div>
-          )}
-        </div>
-      ) : (
-        /* VISTA 2: CURVA S */
-        <div className="bg-surface border border-neutral-800 rounded-xl p-6 shadow-lg flex flex-col items-center">
-          <h2 className="text-base font-semibold text-white border-b border-neutral-800 pb-3 w-full mb-6">
-            Avance Programado Acumulado (Curva S Planeada)
-          </h2>
-
-          {curveData.length <= 1 ? (
-            <div className="py-12 text-center text-neutral-500">
-              No hay cantidades programadas en el cronograma para modelar la Curva S.
-            </div>
-          ) : (
-            <div className="relative w-full flex flex-col items-center">
-              {/* Gráfico SVG nativo premium */}
+          {/* Notificaciones */}
+          {success && (
+            <div className="mb-6 p-4 rounded-lg bg-status-ejecucion-bg border border-primary/20 text-status-ejecucion-text text-sm flex items-center gap-2">
               <svg
-                width="100%"
-                height={svgHeight}
-                viewBox={`0 0 ${svgWidth} ${svgHeight}`}
-                className="w-full max-w-4xl"
+                xmlns="http://www.w3.org/2000/svg"
+                fill="none"
+                viewBox="0 0 24 24"
+                strokeWidth="2.5"
+                stroke="currentColor"
+                className="w-5 h-5"
               >
-                {/* Degradados */}
-                <defs>
-                  <linearGradient id="neonGradient" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor="#d4ff70" stopOpacity="0.4" />
-                    <stop offset="100%" stopColor="#d4ff70" stopOpacity="0.0" />
-                  </linearGradient>
-                </defs>
-
-                {/* Líneas horizontales de cuadrícula (25%, 50%, 75%, 100%) */}
-                {[25, 50, 75, 100].map((pct) => {
-                  const y = svgHeight - paddingY - (pct / 100) * (svgHeight - paddingY * 2);
-                  return (
-                    <g key={pct}>
-                      <line
-                        x1={paddingX}
-                        y1={y}
-                        x2={svgWidth - paddingX}
-                        y2={y}
-                        stroke="#262626"
-                        strokeDasharray="4 4"
-                      />
-                      <text
-                        x={paddingX - 10}
-                        y={y + 4}
-                        fill="#6b7280"
-                        fontSize="10"
-                        textAnchor="end"
-                      >
-                        {pct}%
-                      </text>
-                    </g>
-                  );
-                })}
-
-                {/* Eje X Etiquetas de Periodo */}
-                {pointsCoordinates.map((coord, index) => (
-                  <text
-                    key={index}
-                    x={coord.x}
-                    y={svgHeight - paddingY + 20}
-                    fill="#6b7280"
-                    fontSize="10"
-                    textAnchor="middle"
-                  >
-                    {coord.label}
-                  </text>
-                ))}
-
-                {/* Área Sombreada */}
-                <path d={areaPathD} fill="url(#neonGradient)" />
-
-                {/* Línea S-Curve */}
                 <path
-                  d={linePathD}
-                  fill="none"
-                  stroke="#d4ff70"
-                  strokeWidth="3.5"
                   strokeLinecap="round"
                   strokeLinejoin="round"
+                  d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
                 />
-
-                {/* Nodos de vértice interactivos */}
-                {pointsCoordinates.map((coord, index) => (
-                  <circle
-                    key={index}
-                    cx={coord.x}
-                    cy={coord.y}
-                    r="5"
-                    fill="#18191b"
-                    stroke="#d4ff70"
-                    strokeWidth="2.5"
-                    className="cursor-pointer transition-all duration-150 hover:r-7"
-                    onMouseEnter={() => {
-                      setHoveredPoint({
-                        index,
-                        x: coord.x,
-                        y: coord.y,
-                        label: coord.label,
-                        value: coord.percentage,
-                      });
-                    }}
-                  />
-                ))}
               </svg>
-
-              {/* Tooltip interactivo flotante */}
-              {hoveredPoint && (
-                <div
-                  className="absolute bg-surface border border-neutral-850 p-3 rounded-lg shadow-xl text-xs z-10 pointer-events-none flex flex-col gap-1 select-none animate-fade-in"
-                  style={{
-                    left: `${(hoveredPoint.x / svgWidth) * 100}%`,
-                    top: `${(hoveredPoint.y / svgHeight) * 100 - 15}%`,
-                    transform: 'translate(-50%, -100%)',
-                  }}
-                >
-                  <span className="font-semibold text-white">{hoveredPoint.label}</span>
-                  <span className="text-primary font-bold">
-                    Avance Planeado: {hoveredPoint.value.toFixed(2)}%
-                  </span>
-                  <span className="text-neutral-500">
-                    Acumulado: {formatCurrency(curveData[hoveredPoint.index]?.accumulated || 0)}
-                  </span>
-                </div>
-              )}
-
-              {/* Leyenda */}
-              <div className="flex items-center gap-6 mt-8">
-                <div className="flex items-center gap-2 text-xs text-neutral-400">
-                  <span className="h-3 w-8 rounded bg-primary" />
-                  Curva S Programada
-                </div>
-              </div>
+              {success}
             </div>
           )}
-        </div>
+
+          {error && (
+            <div className="mb-6 p-4 rounded-lg bg-status-suspendido-bg border border-red-500/20 text-status-suspendido-text text-sm">
+              {error}
+            </div>
+          )}
+
+          {loading ? (
+            <div className="bg-surface border border-neutral-800 rounded-xl p-8 h-80 animate-pulse" />
+          ) : activeTab === 'cronograma' ? (
+            /* VISTA 1: CRONOGRAMA */
+            <div className="flex flex-col gap-6">
+              <div className="bg-surface border border-neutral-800 rounded-xl p-6 shadow-lg overflow-x-auto">
+                <h2 className="text-base font-semibold text-white border-b border-neutral-800 pb-3 mb-6">
+                  Distribución Mensual del Presupuesto
+                </h2>
+
+                {items.length === 0 ? (
+                  <div className="py-8 text-center text-sm text-neutral-500">
+                    Primero debes registrar ítems en la pestaña de presupuesto de este contrato.
+                  </div>
+                ) : (
+                  <table className="w-full text-sm text-left text-neutral-400 min-w-[700px]">
+                    <thead className="text-xs uppercase bg-neutral-900/60 text-neutral-400 border-b border-neutral-800 font-semibold tracking-wider">
+                      <tr>
+                        <th scope="col" className="px-4 py-3.5 w-24">
+                          Código
+                        </th>
+                        <th scope="col" className="px-4 py-3.5 w-60">
+                          Descripción
+                        </th>
+                        <th scope="col" className="px-4 py-3.5 text-right w-28">
+                          Cant. Contractual
+                        </th>
+                        <th scope="col" className="px-4 py-3.5 text-center w-20">
+                          Unidad
+                        </th>
+                        {monthsInterval.map((period) => (
+                          <th
+                            key={period.yearMonth}
+                            scope="col"
+                            className="px-4 py-3.5 text-center w-28 whitespace-nowrap"
+                          >
+                            {period.label}
+                          </th>
+                        ))}
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-neutral-800/50">
+                      {items.map((item) => {
+                        // Calcular la suma programada localmente
+                        let programmedSum = 0;
+                        for (const period of monthsInterval) {
+                          const val = gridValues[`${item.id}_${period.yearMonth}`];
+                          if (val) programmedSum += parseFloat(val) || 0;
+                        }
+                        const isExceeded = programmedSum > item.quantity;
+
+                        return (
+                          <tr key={item.id} className="hover:bg-neutral-900/10 transition-colors">
+                            <td className="px-4 py-4 font-semibold text-white">{item.code}</td>
+                            <td
+                              className="px-4 py-4 text-neutral-300 max-w-xs truncate"
+                              title={item.description}
+                            >
+                              {item.description}
+                            </td>
+                            <td className="px-4 py-4 text-right font-medium">
+                              {item.quantity.toLocaleString('es-CO')}
+                            </td>
+                            <td className="px-4 py-4 text-center">{item.unit}</td>
+                            {monthsInterval.map((period) => {
+                              const val = gridValues[`${item.id}_${period.yearMonth}`] || '';
+                              return (
+                                <td key={period.yearMonth} className="px-4 py-2">
+                                  <input
+                                    type="number"
+                                    step="0.001"
+                                    placeholder="0.00"
+                                    className={`bg-neutral-900/60 border rounded-lg px-2 py-1.5 outline-none w-full text-sm text-center focus:ring-1 focus:ring-primary ${
+                                      isExceeded
+                                        ? 'border-red-500/40 focus:border-red-500'
+                                        : 'border-neutral-800 focus:border-primary'
+                                    }`}
+                                    value={val}
+                                    onChange={(e) =>
+                                      handleGridChange(item.id, period.yearMonth, e.target.value)
+                                    }
+                                    disabled={saving || !canEdit}
+                                  />
+                                </td>
+                              );
+                            })}
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                )}
+              </div>
+
+              {/* Acciones */}
+              {canEdit && items.length > 0 && (
+                <div className="flex justify-end gap-4 mt-2 border-t border-neutral-850 pt-6">
+                  <button
+                    type="button"
+                    onClick={loadData}
+                    disabled={saving}
+                    className="bg-neutral-800 text-neutral-200 hover:bg-neutral-700 font-semibold px-5 py-2.5 rounded-lg transition-all text-sm cursor-pointer border border-neutral-700 disabled:opacity-50"
+                  >
+                    Descartar cambios
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={handleSave}
+                    disabled={saving}
+                    className="bg-primary text-primary-foreground hover:bg-primary-hover font-semibold px-5 py-2.5 rounded-lg flex items-center gap-2 transition-all text-sm cursor-pointer disabled:opacity-50 shadow-lg"
+                  >
+                    {saving ? 'Guardando...' : 'Guardar Programación'}
+                  </button>
+                </div>
+              )}
+            </div>
+          ) : (
+            /* VISTA 2: CURVA S */
+            <div className="bg-surface border border-neutral-800 rounded-xl p-6 shadow-lg flex flex-col items-center">
+              <h2 className="text-base font-semibold text-white border-b border-neutral-800 pb-3 w-full mb-6">
+                Avance Programado Acumulado (Curva S Planeada)
+              </h2>
+
+              {curveData.length <= 1 ? (
+                <div className="py-12 text-center text-neutral-500">
+                  No hay cantidades programadas en el cronograma para modelar la Curva S.
+                </div>
+              ) : (
+                <div className="relative w-full flex flex-col items-center">
+                  {/* Gráfico SVG nativo premium */}
+                  <svg
+                    width="100%"
+                    height={svgHeight}
+                    viewBox={`0 0 ${svgWidth} ${svgHeight}`}
+                    className="w-full max-w-4xl"
+                  >
+                    {/* Degradados */}
+                    <defs>
+                      <linearGradient id="neonGradient" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0%" stopColor="#d4ff70" stopOpacity="0.4" />
+                        <stop offset="100%" stopColor="#d4ff70" stopOpacity="0.0" />
+                      </linearGradient>
+                    </defs>
+
+                    {/* Líneas horizontales de cuadrícula (25%, 50%, 75%, 100%) */}
+                    {[25, 50, 75, 100].map((pct) => {
+                      const y = svgHeight - paddingY - (pct / 100) * (svgHeight - paddingY * 2);
+                      return (
+                        <g key={pct}>
+                          <line
+                            x1={paddingX}
+                            y1={y}
+                            x2={svgWidth - paddingX}
+                            y2={y}
+                            stroke="#262626"
+                            strokeDasharray="4 4"
+                          />
+                          <text
+                            x={paddingX - 10}
+                            y={y + 4}
+                            fill="#6b7280"
+                            fontSize="10"
+                            textAnchor="end"
+                          >
+                            {pct}%
+                          </text>
+                        </g>
+                      );
+                    })}
+
+                    {/* Eje X Etiquetas de Periodo */}
+                    {pointsCoordinates.map((coord, index) => (
+                      <text
+                        key={index}
+                        x={coord.x}
+                        y={svgHeight - paddingY + 20}
+                        fill="#6b7280"
+                        fontSize="10"
+                        textAnchor="middle"
+                      >
+                        {coord.label}
+                      </text>
+                    ))}
+
+                    {/* Área Sombreada */}
+                    <path d={areaPathD} fill="url(#neonGradient)" />
+
+                    {/* Línea S-Curve */}
+                    <path
+                      d={linePathD}
+                      fill="none"
+                      stroke="#d4ff70"
+                      strokeWidth="3.5"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    />
+
+                    {/* Nodos de vértice interactivos */}
+                    {pointsCoordinates.map((coord, index) => (
+                      <circle
+                        key={index}
+                        cx={coord.x}
+                        cy={coord.y}
+                        r="5"
+                        fill="#18191b"
+                        stroke="#d4ff70"
+                        strokeWidth="2.5"
+                        className="cursor-pointer transition-all duration-150 hover:r-7"
+                        onMouseEnter={() => {
+                          setHoveredPoint({
+                            index,
+                            x: coord.x,
+                            y: coord.y,
+                            label: coord.label,
+                            value: coord.percentage,
+                          });
+                        }}
+                      />
+                    ))}
+                  </svg>
+
+                  {/* Tooltip interactivo flotante */}
+                  {hoveredPoint && (
+                    <div
+                      className="absolute bg-surface border border-neutral-850 p-3 rounded-lg shadow-xl text-xs z-10 pointer-events-none flex flex-col gap-1 select-none animate-fade-in"
+                      style={{
+                        left: `${(hoveredPoint.x / svgWidth) * 100}%`,
+                        top: `${(hoveredPoint.y / svgHeight) * 100 - 15}%`,
+                        transform: 'translate(-50%, -100%)',
+                      }}
+                    >
+                      <span className="font-semibold text-white">{hoveredPoint.label}</span>
+                      <span className="text-primary font-bold">
+                        Avance Planeado: {hoveredPoint.value.toFixed(2)}%
+                      </span>
+                      <span className="text-neutral-500">
+                        Acumulado: {formatCurrency(curveData[hoveredPoint.index]?.accumulated || 0)}
+                      </span>
+                    </div>
+                  )}
+
+                  {/* Leyenda */}
+                  <div className="flex items-center gap-6 mt-8">
+                    <div className="flex items-center gap-2 text-xs text-neutral-400">
+                      <span className="h-3 w-8 rounded bg-primary" />
+                      Curva S Programada
+                    </div>
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
+        </>
       )}
     </div>
   );

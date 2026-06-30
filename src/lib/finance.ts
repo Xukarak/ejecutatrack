@@ -49,3 +49,81 @@ export function avancePorcentaje(
   if (contratada.isZero()) return new Decimal(0);
   return new Decimal(cantidadEjecutada).div(contratada).times(100);
 }
+
+/**
+ * Avance ponderado general (%) = (Σ cantidad×Vu) / (Σ contratada×Vu) × 100  (FORMULAS §3).
+ * Sirve tanto para el avance físico real (cantidad = ejecutada acumulada) como para el
+ * avance programado a la fecha (cantidad = programada acumulada). Es equivalente a
+ * Σ (avance_ítem% × peso_ítem). Devuelve 0 si el presupuesto es 0.
+ */
+export interface ItemAvance {
+  cantidad: Decimal.Value; // ejecutada o programada
+  contratada: Decimal.Value;
+  valorUnitario: Decimal.Value;
+}
+
+export function avancePonderado(items: ItemAvance[]): Decimal {
+  let valor = new Decimal(0);
+  let vtp = new Decimal(0);
+  for (const it of items) {
+    valor = valor.plus(new Decimal(it.cantidad).times(it.valorUnitario));
+    vtp = vtp.plus(new Decimal(it.contratada).times(it.valorUnitario));
+  }
+  if (vtp.isZero()) return new Decimal(0);
+  return valor.div(vtp).times(100);
+}
+
+/** Desviación de Cronograma (%) = Avance Físico General − Avance Programado a la Fecha (FORMULAS §4). */
+export function desviacionCronograma(
+  avanceReal: Decimal.Value,
+  avanceProgramado: Decimal.Value,
+): Decimal {
+  return new Decimal(avanceReal).minus(avanceProgramado);
+}
+
+/**
+ * Curva acumulada (Curva S) por periodos. Para cada periodo suma el valor planeado/ejecutado
+ * y lo acumula como % del presupuesto total contratado. Topa cada punto en 100%.
+ * Devuelve [] si el presupuesto total es 0 (sin división por cero).
+ */
+export interface CurvaItem {
+  id: string;
+  cantidadContratada: Decimal.Value;
+  valorUnitario: Decimal.Value;
+}
+export interface CurvaEntrada {
+  itemId: string;
+  periodo: string;
+  cantidad: Decimal.Value;
+}
+export interface PuntoCurva {
+  periodo: string;
+  acumulado: Decimal;
+  porcentaje: Decimal;
+}
+
+export function curvaAcumulada(
+  items: CurvaItem[],
+  periodos: string[],
+  entradas: CurvaEntrada[],
+): PuntoCurva[] {
+  const vtp = items.reduce(
+    (acc, it) => acc.plus(new Decimal(it.cantidadContratada).times(it.valorUnitario)),
+    new Decimal(0),
+  );
+  if (vtp.isZero()) return [];
+
+  let acumulado = new Decimal(0);
+  const result: PuntoCurva[] = [];
+  for (const periodo of periodos) {
+    let mensual = new Decimal(0);
+    for (const it of items) {
+      const e = entradas.find((x) => x.itemId === it.id && x.periodo === periodo);
+      if (e) mensual = mensual.plus(new Decimal(e.cantidad).times(it.valorUnitario));
+    }
+    acumulado = acumulado.plus(mensual);
+    const porcentaje = Decimal.min(acumulado.div(vtp).times(100), 100);
+    result.push({ periodo, acumulado, porcentaje });
+  }
+  return result;
+}

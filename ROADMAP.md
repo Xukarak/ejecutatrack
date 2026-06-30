@@ -53,14 +53,15 @@ El desarrollo de EjecutaTrack se estructurará de forma incremental a través de
 ## Hito 3: Programación y Avance Físico en Campo (v0.3.0)
 
 - **Objetivo:** Definir la programación planeada del contrato y habilitar al equipo técnico en campo (ingenieros residentes) para reportar el avance físico real, permitiendo el cruce planeado vs. real.
+- **Estado:** Completado.
 - **Alcance:**
-  - Registro de la programación planeada por ítem distribuida en periodos.
-  - Reporte de avance por ítem con fecha y cantidad ejecutada.
-  - Cálculo de cantidad acumulada ejecutada e identificación de excedentes (cantidad ejecutada > cantidad contratada).
-  - Cálculo de porcentaje de avance por ítem de obra.
-  - Cálculo ponderado automático del avance físico general del contrato.
-  - Cálculo del avance programado a la fecha y la desviación de cronograma (planeado vs. real).
-- **Hito de cierre:** Se actualiza el avance general del contrato en el listado y detalle basándose en los reportes físicos de campo, y es posible compararlo contra la programación planeada.
+  - Programación planeada por ítem distribuida en periodos mensuales (grilla + Curva S).
+  - Reporte de avance por ítem con fecha y cantidad ejecutada (`progress_reports`, servicio `progress.ts`).
+  - Cantidad acumulada ejecutada y alerta de excedente ("Mayor Cantidad Ejecutada").
+  - Porcentaje de avance por ítem y avance físico general ponderado (`finance.ts`/`decimal.js`).
+  - Avance programado a la fecha y desviación de cronograma (planeado vs. real).
+  - Una pantalla con pestañas **Planeado · Avance · Comparación**, accesible desde el App Shell.
+- **Hito de cierre:** El usuario reporta avance físico, ve el avance general ponderado y lo compara contra la programación (desviación de cronograma). Pruebas de `finance` (curva, ponderado, desviación) y `progress` en verde.
 
 ---
 

@@ -52,8 +52,12 @@ export default function AppShell({
     ? [
         { href: `/contratos/${contractId}/configuracion`, label: 'Configuración', icon: Settings },
         { href: `/contratos/${contractId}/presupuesto`, label: 'Presupuesto', icon: List },
-        { label: 'Programación y avance', icon: Calendar, disabled: true },
-        { label: 'Costos', icon: Wallet, disabled: true },
+        {
+          href: `/contratos/${contractId}/programacion`,
+          label: 'Programación y avance',
+          icon: Calendar,
+        },
+        { href: `/contratos/${contractId}/costos`, label: 'Costos', icon: Wallet },
         { label: 'Subcontratistas', icon: Users, disabled: true },
         { label: 'Dashboard financiero', icon: PieChart, disabled: true },
         { label: 'Reportes', icon: FileText, disabled: true },

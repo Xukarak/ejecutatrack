@@ -1,92 +1,48 @@
 import { describe, it, expect } from 'vitest';
+import { curvaAcumulada, type CurvaItem, type CurvaEntrada } from '@/lib/finance';
 
-interface MockItem {
-  id: string;
-  quantity: number;
-  unit_value: number;
-}
-
-interface MockScheduleEntry {
-  item_id: string;
-  yearMonth: string;
-  planned_quantity: number;
-}
-
-// Función de lógica pura de avance programado acumulado para la Curva S (FORMULAS §4)
-function calculateScurve(
-  items: MockItem[],
-  months: string[],
-  schedule: MockScheduleEntry[],
-): { yearMonth: string; accumulated: number; percentage: number }[] {
-  const totalBudget = items.reduce((acc, curr) => acc + curr.quantity * curr.unit_value, 0);
-  if (totalBudget === 0) return [];
-
-  let accumulated = 0;
-  const result = [];
-
-  for (const month of months) {
-    let monthlyValue = 0;
-    for (const item of items) {
-      const entry = schedule.find((s) => s.item_id === item.id && s.yearMonth === month);
-      if (entry) {
-        monthlyValue += entry.planned_quantity * item.unit_value;
-      }
-    }
-    accumulated += monthlyValue;
-    const percentage = (accumulated / totalBudget) * 100;
-    result.push({
-      yearMonth: month,
-      accumulated,
-      percentage: Math.min(percentage, 100),
-    });
-  }
-
-  return result;
-}
-
-describe('Pruebas de Cronograma y Curva S Planeada (Hito 3 - SPEC-03)', () => {
-  const mockItems: MockItem[] = [
-    { id: '1', quantity: 100, unit_value: 50000 }, // 5.000.000 (VTP total = 15M)
-    { id: '2', quantity: 200, unit_value: 30000 }, // 6.000.000
-    { id: '3', quantity: 50, unit_value: 80000 }, // 4.000.000
+// Prueba sobre el CÓDIGO REAL (finance.curvaAcumulada), no una copia.
+// Ejemplo basado en docs/specs/FINANCIAL_FORMULAS.md (VTP = 15.000.000).
+describe('finance.curvaAcumulada — Curva S planeada (Hito 3)', () => {
+  const items: CurvaItem[] = [
+    { id: '1', cantidadContratada: 100, valorUnitario: 50000 }, // 5.000.000
+    { id: '2', cantidadContratada: 200, valorUnitario: 30000 }, // 6.000.000
+    { id: '3', cantidadContratada: 50, valorUnitario: 80000 }, // 4.000.000
   ];
+  const periodos = ['2026-06', '2026-07', '2026-08'];
 
-  const mockMonths = ['2026-06', '2026-07', '2026-08'];
-
-  it('Debe calcular avance acumulado de Curva S mes a mes correctamente', () => {
-    const mockSchedule: MockScheduleEntry[] = [
-      // Mes 1: 2026-06
-      { item_id: '1', yearMonth: '2026-06', planned_quantity: 40 }, // 2.000.000
-      { item_id: '2', yearMonth: '2026-06', planned_quantity: 50 }, // 1.500.000
-      // Mes 2: 2026-07
-      { item_id: '1', yearMonth: '2026-07', planned_quantity: 40 }, // 2.000.000
-      { item_id: '2', yearMonth: '2026-07', planned_quantity: 100 }, // 3.000.000
-      { item_id: '3', yearMonth: '2026-07', planned_quantity: 20 }, // 1.600.000
-      // Mes 3: 2026-08
-      { item_id: '1', yearMonth: '2026-08', planned_quantity: 20 }, // 1.000.000
-      { item_id: '2', yearMonth: '2026-08', planned_quantity: 50 }, // 1.500.000
-      { item_id: '3', yearMonth: '2026-08', planned_quantity: 30 }, // 2.400.000
+  it('acumula valor y porcentaje mes a mes', () => {
+    const entradas: CurvaEntrada[] = [
+      { itemId: '1', periodo: '2026-06', cantidad: 40 }, // 2.000.000
+      { itemId: '2', periodo: '2026-06', cantidad: 50 }, // 1.500.000
+      { itemId: '1', periodo: '2026-07', cantidad: 40 }, // 2.000.000
+      { itemId: '2', periodo: '2026-07', cantidad: 100 }, // 3.000.000
+      { itemId: '3', periodo: '2026-07', cantidad: 20 }, // 1.600.000
+      { itemId: '1', periodo: '2026-08', cantidad: 20 }, // 1.000.000
+      { itemId: '2', periodo: '2026-08', cantidad: 50 }, // 1.500.000
+      { itemId: '3', periodo: '2026-08', cantidad: 30 }, // 2.400.000
     ];
 
-    const result = calculateScurve(mockItems, mockMonths, mockSchedule);
+    const r = curvaAcumulada(items, periodos, entradas);
+    expect(r).toHaveLength(3);
 
-    expect(result).toHaveLength(3);
+    expect(r[0].acumulado.toNumber()).toBe(3500000);
+    expect(r[0].porcentaje.toFixed(2)).toBe('23.33');
 
-    // Mes 1: acumulado = 3.500.000, pct = 3.5M / 15M = 23.33%
-    expect(result[0].accumulated).toBe(3500000);
-    expect(result[0].percentage).toBeCloseTo(23.333, 2);
+    expect(r[1].acumulado.toNumber()).toBe(10100000);
+    expect(r[1].porcentaje.toFixed(2)).toBe('67.33');
 
-    // Mes 2: acumulado = 3.5M + 6.6M = 10.100.000, pct = 10.1M / 15M = 67.33%
-    expect(result[1].accumulated).toBe(10100000);
-    expect(result[1].percentage).toBeCloseTo(67.333, 2);
-
-    // Mes 3: acumulado = 10.1M + 4.9M = 15.000.000, pct = 100%
-    expect(result[2].accumulated).toBe(15000000);
-    expect(result[2].percentage).toBe(100);
+    expect(r[2].acumulado.toNumber()).toBe(15000000);
+    expect(r[2].porcentaje.toFixed(2)).toBe('100.00');
   });
 
-  it('Debe retornar arreglo vacío y no arrojar división por cero si el presupuesto es 0', () => {
-    const result = calculateScurve([], mockMonths, []);
-    expect(result).toHaveLength(0);
+  it('topa cada punto en 100% aunque se sobre-programe', () => {
+    const entradas: CurvaEntrada[] = [{ itemId: '1', periodo: '2026-06', cantidad: 1000 }];
+    const r = curvaAcumulada(items, periodos, entradas);
+    expect(r[0].porcentaje.toNumber()).toBe(100);
+  });
+
+  it('devuelve [] si el presupuesto total es 0 (sin división por cero)', () => {
+    expect(curvaAcumulada([], periodos, [])).toHaveLength(0);
   });
 });

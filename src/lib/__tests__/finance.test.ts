@@ -5,6 +5,8 @@ import {
   valorTotalPresupuesto,
   pesoPorcentual,
   avancePorcentaje,
+  avancePonderado,
+  desviacionCronograma,
   type ItemPresupuesto,
 } from '@/lib/finance';
 
@@ -47,5 +49,27 @@ describe('finance — presupuesto y avance (sin punto flotante)', () => {
     expect(avancePorcentaje(60, 100).toFixed(2)).toBe('60.00');
     expect(avancePorcentaje(5, 0).toString()).toBe('0'); // sin división por cero
     expect(avancePorcentaje(120, 100).toFixed(2)).toBe('120.00'); // excedente permitido
+  });
+});
+
+describe('finance — avance ponderado y desviación (Hito 3)', () => {
+  // Mismo presupuesto del ejemplo (VTP = 15.000.000)
+  const itemsAvance = [
+    { cantidad: 60, contratada: 100, valorUnitario: 50000 }, // VE 3.000.000
+    { cantidad: 100, contratada: 200, valorUnitario: 30000 }, // VE 3.000.000
+    { cantidad: 20, contratada: 50, valorUnitario: 80000 }, // VE 1.600.000
+  ];
+
+  it('avancePonderado = VEF / VTP × 100', () => {
+    // VEF = 7.600.000 ; VTP = 15.000.000 → 50.6667%
+    expect(avancePonderado(itemsAvance).toFixed(4)).toBe('50.6667');
+  });
+
+  it('avancePonderado devuelve 0 si el presupuesto es 0', () => {
+    expect(avancePonderado([]).toString()).toBe('0');
+  });
+
+  it('desviacionCronograma = real − programado (negativo = atraso)', () => {
+    expect(desviacionCronograma(50.6667, 57.3333).toFixed(4)).toBe('-6.6666');
   });
 });

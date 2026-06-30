@@ -21,6 +21,9 @@ export function createMockClient(
   const ops: string[] = [];
   const inserts: unknown[] = [];
   const updates: unknown[] = [];
+  const eqs: { col: string; val: unknown }[] = [];
+  const gtes: { col: string; val: unknown }[] = [];
+  const ltes: { col: string; val: unknown }[] = [];
 
   const next = (): MockResult =>
     queue.length ? (queue.shift() as MockResult) : { data: null, error: null };
@@ -29,8 +32,20 @@ export function createMockClient(
     const builder: Record<string, unknown> = {};
     const pass = () => builder;
     builder.select = pass;
-    builder.eq = pass;
+    builder.eq = (col: string, val: unknown) => {
+      eqs.push({ col, val });
+      return builder;
+    };
+    builder.gte = (col: string, val: unknown) => {
+      gtes.push({ col, val });
+      return builder;
+    };
+    builder.lte = (col: string, val: unknown) => {
+      ltes.push({ col, val });
+      return builder;
+    };
     builder.order = pass;
+    builder.in = pass;
     builder.insert = (payload: unknown) => {
       ops.push('insert');
       inserts.push(payload);
@@ -72,5 +87,8 @@ export function createMockClient(
     ops,
     inserts,
     updates,
+    eqs,
+    gtes,
+    ltes,
   };
 }
