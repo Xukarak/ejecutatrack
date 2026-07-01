@@ -60,7 +60,11 @@ export default function AppShell({
         },
         { href: `/contratos/${contractId}/costos`, label: 'Costos', icon: Wallet },
         { label: 'Subcontratistas', icon: Users, disabled: true },
-        { label: 'Dashboard financiero', icon: PieChart, disabled: true },
+        {
+          href: `/contratos/${contractId}/dashboard`,
+          label: 'Dashboard financiero',
+          icon: PieChart,
+        },
         { label: 'Reportes', icon: FileText, disabled: true },
       ]
     : [];

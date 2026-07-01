@@ -132,3 +132,72 @@ export function curvaAcumulada(
 export function suma(valores: Decimal.Value[]): Decimal {
   return valores.reduce((acc: Decimal, v) => acc.plus(v), new Decimal(0));
 }
+
+/** Utilidad del AIU (UAIU) = VEF × (aiu_utilidad_pct / 100) (FORMULAS §5). */
+export function calcularUAIU(vef: Decimal.Value, aiuUtilidadPct: Decimal.Value): Decimal {
+  return new Decimal(vef).times(new Decimal(aiuUtilidadPct).div(100));
+}
+
+/** IVA = UAIU × (iva_pct / 100) (FORMULAS §5). */
+export function calcularIVA(uaiu: Decimal.Value, ivaPct: Decimal.Value): Decimal {
+  return new Decimal(uaiu).times(new Decimal(ivaPct).div(100));
+}
+
+export interface DeduccionConfig {
+  name: string;
+  percentage: Decimal.Value;
+  base: 'valor_ejecutado' | 'utilidad';
+}
+
+export interface DeduccionCalculada {
+  name: string;
+  monto: Decimal;
+}
+
+/**
+ * Calcula el listado de deducciones variables estimadas y el total acumulado (FORMULAS §6).
+ * base_d = VEF si d.base = 'valor_ejecutado', o UAIU si d.base = 'utilidad'.
+ */
+export function calcularDeducciones(
+  vef: Decimal.Value,
+  uaiu: Decimal.Value,
+  deducciones: DeduccionConfig[],
+): { detalle: DeduccionCalculada[]; total: Decimal } {
+  let total = new Decimal(0);
+  const detalle = deducciones.map((d) => {
+    const base = d.base === 'valor_ejecutado' ? new Decimal(vef) : new Decimal(uaiu);
+    const monto = base.times(new Decimal(d.percentage).div(100));
+    total = total.plus(monto);
+    return { name: d.name, monto };
+  });
+  return { detalle, total };
+}
+
+export interface UtilidadResultado {
+  bruta: Decimal;
+  neta: Decimal;
+  margen: Decimal;
+}
+
+/**
+ * Calcula la rentabilidad y utilidad estimada (FORMULAS §7).
+ * Utilidad Bruta = VEF - CRA
+ * Deducciones Estimadas = totalDeducciones + IVA
+ * Utilidad Neta = Utilidad Bruta - Deducciones Estimadas
+ * Margen (%) = Utilidad Neta / VEF * 100 (0 si VEF = 0)
+ */
+export function calcularUtilidadNeta(
+  vef: Decimal.Value,
+  cra: Decimal.Value,
+  iva: Decimal.Value,
+  totalDeducciones: Decimal.Value,
+): UtilidadResultado {
+  const bruta = new Decimal(vef).minus(new Decimal(cra));
+  const deduccionesEstimadas = new Decimal(totalDeducciones).plus(new Decimal(iva));
+  const neta = bruta.minus(deduccionesEstimadas);
+
+  const vefDec = new Decimal(vef);
+  const margen = vefDec.isZero() ? new Decimal(0) : neta.div(vefDec).times(100);
+
+  return { bruta, neta, margen };
+}

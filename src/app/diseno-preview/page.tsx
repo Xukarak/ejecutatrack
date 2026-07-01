@@ -65,7 +65,12 @@ const navItems = [
   { label: 'Presupuesto', icon: FileText, active: false, href: '/diseno-preview/presupuesto' },
   { label: 'Programacion', icon: CalendarDays, active: false, href: '#' },
   { label: 'Costos', icon: Wallet, active: true, href: '/diseno-preview' },
-  { label: 'Dashboard financiero', icon: BarChart3, active: false, href: '#' },
+  {
+    label: 'Dashboard financiero',
+    icon: BarChart3,
+    active: false,
+    href: '/diseno-preview/dashboard',
+  },
   { label: 'Colaboradores', icon: Users, active: false, href: '#' },
 ];
 
