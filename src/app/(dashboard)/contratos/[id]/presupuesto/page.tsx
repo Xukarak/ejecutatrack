@@ -2,6 +2,8 @@
 
 import React, { useEffect, useState, useCallback } from 'react';
 import { useParams } from 'next/navigation';
+import { ArrowLeft, ListChecks, TriangleAlert, Wallet } from 'lucide-react';
+import { Chip, Kpi, PageIntro } from '@/components/ui/primitives';
 import Link from 'next/link';
 
 import { useSupabaseBrowser } from '@/hooks/useSupabaseBrowser';
@@ -204,54 +206,48 @@ export default function PresupuestoContratoPage() {
         href="/"
         className="text-xs text-muted hover:text-primary mb-6 flex items-center gap-1.5 transition-colors"
       >
-        <svg
-          xmlns="http://www.w3.org/2000/svg"
-          fill="none"
-          viewBox="0 0 24 24"
-          strokeWidth="2"
-          stroke="currentColor"
-          className="w-3.5 h-3.5"
-        >
-          <path
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18"
-          />
-        </svg>
+        <ArrowLeft className="h-3.5 w-3.5" />
         Volver a Contratos
       </Link>
 
       {/* Cabecera y Resumen KPI */}
-      {contract && (
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 mb-8 border-b border-border pb-6">
-          <div>
-            <h1 className="text-2xl font-bold">{contract.name}</h1>
-            <p className="text-sm text-muted mt-1">Presupuesto contractual e ítems de obra</p>
-          </div>
+      <div className="mb-6 flex flex-col gap-6">
+        <PageIntro
+          chip="Base contractual"
+          title="Presupuesto"
+          description={`${contract?.name ?? 'Contrato'} · Capítulos, ítems, cantidades y pesos porcentuales del presupuesto contractual.`}
+          meta={
+            <Chip>
+              {items.length} ítem{items.length === 1 ? '' : 's'} cargado
+              {items.length === 1 ? '' : 's'}
+            </Chip>
+          }
+        />
 
-          <div className="flex flex-wrap items-center gap-4">
-            {/* VTP KPI */}
-            <div className="bg-surface border border-border p-4 rounded-xl shadow-lg min-w-48">
-              <span className="text-[10px] text-subtle uppercase tracking-wider block font-semibold">
-                Presupuesto Actual (VTP)
-              </span>
-              <span className="text-lg font-bold text-foreground block mt-0.5">
-                {formatCurrency(vtpNumber)}
-              </span>
-            </div>
-
-            {/* Valor Inicial Contractual KPI */}
-            <div className="bg-surface border border-border p-4 rounded-xl shadow-lg min-w-48">
-              <span className="text-[10px] text-subtle uppercase tracking-wider block font-semibold">
-                Valor Inicial Contratado
-              </span>
-              <span className="text-lg font-bold text-muted block mt-0.5">
-                {formatCurrency(contract.initial_value)}
-              </span>
-            </div>
-          </div>
-        </div>
-      )}
+        {contract && (
+          <section className="grid gap-3 md:grid-cols-3">
+            <Kpi
+              icon={Wallet}
+              label="Presupuesto actual (VTP)"
+              value={formatCurrency(vtpNumber)}
+              helper="Calculado desde los ítems"
+              tone={vtp.greaterThan(contract.initial_value) ? 'warning' : 'default'}
+            />
+            <Kpi
+              icon={Wallet}
+              label="Valor inicial contratado"
+              value={formatCurrency(contract.initial_value)}
+              helper="Referencia contractual"
+            />
+            <Kpi
+              icon={ListChecks}
+              label="Ítems de obra"
+              value={String(items.length)}
+              helper="Actividades del presupuesto"
+            />
+          </section>
+        )}
+      </div>
 
       {/* Notificaciones */}
       {success && (
@@ -282,21 +278,8 @@ export default function PresupuestoContratoPage() {
 
       {/* Alerta de Presupuesto Excedido */}
       {contract && vtp.greaterThan(contract.initial_value) && (
-        <div className="mb-6 p-4 rounded-lg bg-status-suspendido-bg border border-red-500/30 text-status-suspendido-text text-sm flex items-start gap-2">
-          <svg
-            xmlns="http://www.w3.org/2000/svg"
-            fill="none"
-            viewBox="0 0 24 24"
-            strokeWidth="2.5"
-            stroke="currentColor"
-            className="w-5 h-5 shrink-0"
-          >
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z"
-            />
-          </svg>
+        <div className="mb-6 p-4 rounded-lg bg-status-suspendido-bg border border-status-suspendido-text/30 text-status-suspendido-text text-sm flex items-start gap-2">
+          <TriangleAlert className="w-5 h-5 shrink-0" />
           <div>
             <span className="font-semibold block">¡Presupuesto Excedido!</span>
             El valor total de los ítems de obra ({formatCurrency(vtpNumber)}) supera el valor

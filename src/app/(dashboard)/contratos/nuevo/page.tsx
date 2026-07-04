@@ -3,6 +3,7 @@
 import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { createContract } from '@/services/contracts';
+import { PageIntro } from '@/components/ui/primitives';
 import { useSupabaseBrowser } from '@/hooks/useSupabaseBrowser';
 import { ContractStatus } from '@/types/schema';
 
@@ -78,11 +79,12 @@ export default function NuevoContratoPage() {
   return (
     <div className="mx-auto flex w-full max-w-5xl flex-col px-6 py-8">
       {/* Cabecera */}
-      <div className="mb-8">
-        <h1 className="text-2xl font-bold">Crear Nuevo Contrato</h1>
-        <p className="text-sm text-muted mt-1">
-          Ingresa los parámetros iniciales del presupuesto y cronograma de obra
-        </p>
+      <div className="mb-6">
+        <PageIntro
+          chip="Registro"
+          title="Crear contrato"
+          description="Datos generales, valor contractual y fechas. Al guardar se crean la configuración tributaria (IVA 19%) y las deducciones sugeridas."
+        />
       </div>
 
       {/* Mensaje de Error */}

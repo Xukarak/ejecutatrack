@@ -2,6 +2,8 @@
 
 import React, { useEffect, useState, useCallback, useMemo } from 'react';
 import { useParams } from 'next/navigation';
+import { ArrowLeft, CircleDollarSign, PiggyBank, TrendingDown, TrendingUp } from 'lucide-react';
+import { Kpi, PageIntro } from '@/components/ui/primitives';
 import Link from 'next/link';
 import { useSupabaseBrowser } from '@/hooks/useSupabaseBrowser';
 import { getContractById } from '@/services/contracts';
@@ -274,47 +276,33 @@ export default function DashboardContratoPage() {
         href="/"
         className="text-xs text-muted hover:text-primary mb-6 flex items-center gap-1.5 transition-colors"
       >
-        <svg
-          xmlns="http://www.w3.org/2000/svg"
-          fill="none"
-          viewBox="0 0 24 24"
-          strokeWidth="2"
-          stroke="currentColor"
-          className="w-3.5 h-3.5"
-        >
-          <path
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18"
-          />
-        </svg>
+        <ArrowLeft className="h-3.5 w-3.5" />
         Volver a Contratos
       </Link>
 
       {/* Cabecera */}
-      {contract && (
-        <div className="mb-8 border-b border-border pb-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
-          <div>
-            <h1 className="text-2xl font-bold">{contract.name}</h1>
-            <p className="text-sm text-muted mt-1">Dashboard de diagnóstico técnico-financiero</p>
-          </div>
-
-          {/* Semáforo Margen */}
-          {!loading && (
-            <div
-              className={`px-4 py-2 border rounded-xl flex items-center gap-2 text-xs font-semibold ${semaphore.bg} ${semaphore.text}`}
-            >
-              <span
-                className={`h-2 w-2 rounded-full flex-none ${semaphore.dot}`}
-                aria-hidden="true"
-              />
-              <span>
-                Margen de Rentabilidad: {financialMetrics.margen.toFixed(2)}% ({semaphore.label})
-              </span>
-            </div>
-          )}
-        </div>
-      )}
+      <div className="mb-6">
+        <PageIntro
+          chip="Tablero técnico-financiero"
+          title="Dashboard financiero"
+          description={`${contract?.name ?? 'Contrato'} · Margen, avance, consumo presupuestal y focos de riesgo en una sola lectura.`}
+          meta={
+            !loading ? (
+              <div
+                className={`px-4 py-2 border rounded-xl flex items-center gap-2 text-xs font-semibold ${semaphore.bg} ${semaphore.text}`}
+              >
+                <span
+                  className={`h-2 w-2 rounded-full flex-none ${semaphore.dot}`}
+                  aria-hidden="true"
+                />
+                <span>
+                  Margen de Rentabilidad: {financialMetrics.margen.toFixed(2)}% ({semaphore.label})
+                </span>
+              </div>
+            ) : undefined
+          }
+        />
+      </div>
 
       {error && (
         <div className="mb-6 p-4 rounded-lg bg-status-suspendido-bg border border-red-500/20 text-status-suspendido-text text-sm">
@@ -331,46 +319,33 @@ export default function DashboardContratoPage() {
       ) : (
         <>
           {/* Tarjetas KPI Principales */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-6 mb-8">
-            <div className="bg-surface border border-border p-5 rounded-xl shadow-lg relative overflow-hidden group">
-              <span className="text-[10px] text-subtle uppercase tracking-wider block font-semibold">
-                Presupuesto Base (VTP)
-              </span>
-              <span className="text-xl font-bold text-foreground block mt-1.5">
-                {formatCurrency(financialMetrics.vtp)}
-              </span>
-              <p className="text-[10px] text-muted mt-2">Valor acumulado de ítems pactados</p>
-            </div>
-
-            <div className="bg-surface border border-border p-5 rounded-xl shadow-lg relative overflow-hidden group">
-              <span className="text-[10px] text-subtle uppercase tracking-wider block font-semibold text-primary">
-                Valor Ejecutado Físico (VEF)
-              </span>
-              <span className="text-xl font-bold text-foreground block mt-1.5">
-                {formatCurrency(financialMetrics.vef)}
-              </span>
-              <p className="text-[10px] text-muted mt-2">Avance en obra medido a valor unitario</p>
-            </div>
-
-            <div className="bg-surface border border-border p-5 rounded-xl shadow-lg relative overflow-hidden group">
-              <span className="text-[10px] text-subtle uppercase tracking-wider block font-semibold text-status-suspendido-text">
-                Costo Real Acumulado (CRA)
-              </span>
-              <span className="text-xl font-bold text-foreground block mt-1.5">
-                {formatCurrency(financialMetrics.cra)}
-              </span>
-              <p className="text-[10px] text-muted mt-2">Total de egresos registrados a la fecha</p>
-            </div>
-
-            <div className="bg-surface border border-border p-5 rounded-xl shadow-lg relative overflow-hidden group">
-              <span className="text-[10px] text-subtle uppercase tracking-wider block font-semibold">
-                Utilidad Neta Estimada
-              </span>
-              <span className="text-xl font-bold text-foreground block mt-1.5">
-                {formatCurrency(financialMetrics.utilidadNeta)}
-              </span>
-              <p className="text-[10px] text-muted mt-2">Bruta menos impuestos y deducciones</p>
-            </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3 mb-8">
+            <Kpi
+              icon={CircleDollarSign}
+              label="Presupuesto Base (VTP)"
+              value={formatCurrency(financialMetrics.vtp)}
+              helper="Valor acumulado de ítems pactados"
+            />
+            <Kpi
+              icon={TrendingUp}
+              label="Valor Ejecutado (VEF)"
+              value={formatCurrency(financialMetrics.vef)}
+              helper="Avance en obra medido a valor unitario"
+            />
+            <Kpi
+              icon={TrendingDown}
+              label="Costo Real (CRA)"
+              value={formatCurrency(financialMetrics.cra)}
+              helper="Total de egresos registrados a la fecha"
+              tone="warning"
+            />
+            <Kpi
+              icon={PiggyBank}
+              label="Utilidad Neta Estimada"
+              value={formatCurrency(financialMetrics.utilidadNeta)}
+              helper="Bruta menos impuestos y deducciones"
+              tone={financialMetrics.utilidadNeta >= 0 ? 'positive' : 'danger'}
+            />
           </div>
 
           {/* Gráficos e Impuestos */}

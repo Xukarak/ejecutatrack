@@ -3,6 +3,8 @@
 import React, { useEffect, useState } from 'react';
 import { useRouter, useParams } from 'next/navigation';
 import Link from 'next/link';
+import { ArrowLeft, Info } from 'lucide-react';
+import { Callout, PageIntro } from '@/components/ui/primitives';
 import { useSupabaseBrowser } from '@/hooks/useSupabaseBrowser';
 import {
   getContractById,
@@ -257,40 +259,31 @@ export default function ConfiguracionContratoPage() {
         href="/"
         className="text-xs text-muted hover:text-primary mb-6 flex items-center gap-1.5 transition-colors"
       >
-        <svg
-          xmlns="http://www.w3.org/2000/svg"
-          fill="none"
-          viewBox="0 0 24 24"
-          strokeWidth="2"
-          stroke="currentColor"
-          className="w-3.5 h-3.5"
-        >
-          <path
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18"
-          />
-        </svg>
+        <ArrowLeft className="h-3.5 w-3.5" />
         Volver a Contratos
       </Link>
 
       {/* Cabecera */}
-      {contract && (
-        <div className="mb-8 flex items-start justify-between gap-4">
-          <div>
-            <h1 className="text-2xl font-bold">{contract.name}</h1>
-            <p className="text-sm text-muted mt-1">
-              Configuración técnica-financiera, porcentajes de AIU y deducciones de ley
-            </p>
-          </div>
-          <Link
-            href={`/contratos/${id}/editar`}
-            className="flex-none bg-surface-hover text-muted hover:bg-surface-hover border border-border font-medium px-4 py-2 rounded-lg transition-all text-sm cursor-pointer"
-          >
-            Editar contrato
-          </Link>
-        </div>
-      )}
+      <div className="mb-6 flex flex-col gap-6">
+        <PageIntro
+          chip="Parámetros del contrato"
+          title="Configuración"
+          description={`${contract?.name ?? 'Contrato'} · Estructura AIU, IVA sobre utilidad, lista de deducciones y colaboradores con su rol.`}
+          meta={
+            <Link
+              href={`/contratos/${id}/editar`}
+              className="flex-none rounded-lg border border-border bg-surface-hover px-4 py-2 text-sm font-medium text-muted transition-all hover:text-foreground"
+            >
+              Editar contrato
+            </Link>
+          }
+        />
+
+        <Callout tone="ok" title="El IVA se calcula sobre la Utilidad del AIU" icon={Info}>
+          Base imponible = Valor ejecutado × %Utilidad. Los porcentajes se editan por contrato y
+          alimentan directamente el dashboard financiero.
+        </Callout>
+      </div>
 
       {/* Mensaje de Éxito */}
       {success && (

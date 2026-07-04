@@ -3,6 +3,8 @@
 import React, { useEffect, useState, useCallback, useMemo } from 'react';
 import { useParams } from 'next/navigation';
 import Link from 'next/link';
+import { ArrowLeft } from 'lucide-react';
+import { PageIntro } from '@/components/ui/primitives';
 import { useSupabaseBrowser } from '@/hooks/useSupabaseBrowser';
 import { getContractById, getContractMembers } from '@/services/contracts';
 import { getItems } from '@/services/items';
@@ -282,32 +284,18 @@ export default function ProgramacionContratoPage() {
         href="/"
         className="text-xs text-muted hover:text-primary mb-6 flex items-center gap-1.5 transition-colors"
       >
-        <svg
-          xmlns="http://www.w3.org/2000/svg"
-          fill="none"
-          viewBox="0 0 24 24"
-          strokeWidth="2"
-          stroke="currentColor"
-          className="w-3.5 h-3.5"
-        >
-          <path
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18"
-          />
-        </svg>
+        <ArrowLeft className="h-3.5 w-3.5" />
         Volver a Contratos
       </Link>
 
       {/* Cabecera */}
-      {contract && (
-        <div className="mb-8">
-          <h1 className="text-2xl font-bold">{contract.name}</h1>
-          <p className="text-sm text-muted mt-1">
-            Programación y avance contractual (Curva S planeada)
-          </p>
-        </div>
-      )}
+      <div className="mb-6">
+        <PageIntro
+          chip="Cronograma y campo"
+          title="Programación y avance"
+          description={`${contract?.name ?? 'Contrato'} · Distribución mensual planeada, reporte de campo y desviación de cronograma.`}
+        />
+      </div>
 
       {/* Pestañas de sección: Planeado · Avance real · Comparación */}
       <div className="flex border-b border-border mb-8 gap-6">

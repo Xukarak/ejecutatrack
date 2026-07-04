@@ -3,7 +3,8 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { useParams } from 'next/navigation';
 import Link from 'next/link';
-import { TriangleAlert, Pencil, Trash2 } from 'lucide-react';
+import { TriangleAlert, Pencil, Trash2, Info } from 'lucide-react';
+import { Callout, Chip, PageIntro } from '@/components/ui/primitives';
 import { useSupabaseBrowser } from '@/hooks/useSupabaseBrowser';
 import { getContractById, getContractMembers } from '@/services/contracts';
 import { getItems } from '@/services/items';
@@ -422,14 +423,29 @@ export default function SubcontratistasPage() {
         ← Volver a Contratos
       </Link>
 
-      {contract && (
-        <div className="mb-8">
-          <h1 className="text-2xl font-bold">{contract.name}</h1>
-          <p className="mt-1 text-sm text-muted">
-            Subcontratistas y cortes de cobro parcial de obra
-          </p>
-        </div>
-      )}
+      <div className="mb-6 flex flex-col gap-6">
+        <PageIntro
+          chip="Control de pagos"
+          title="Subcontratistas"
+          description={`${contract?.name ?? 'Contrato'} · Fichas, actas de cobro parcial, verificación de seguridad social y alertas de sobre-cobro.`}
+          meta={
+            <>
+              <Chip>
+                {subcontractors.length} subcontratista{subcontractors.length === 1 ? '' : 's'}
+              </Chip>
+              <Chip>
+                {cuts.length} corte{cuts.length === 1 ? '' : 's'}
+              </Chip>
+            </>
+          }
+        />
+
+        <Callout tone="ok" title="Regla activa: un ítem, un subcontratista" icon={Info}>
+          Cada ítem de obra solo puede asignarse a un subcontratista. El formulario de corte oculta
+          los ítems ya tomados por otro, y no se puede aprobar ni pagar sin la seguridad social
+          verificada.
+        </Callout>
+      </div>
 
       {success && (
         <div className="mb-6 rounded-lg border border-primary/20 bg-status-ejecucion-bg p-4 text-sm text-status-ejecucion-text">

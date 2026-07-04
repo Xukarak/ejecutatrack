@@ -4,6 +4,7 @@ import React, { useEffect, useState } from 'react';
 import { useRouter, useParams } from 'next/navigation';
 import Link from 'next/link';
 import { getContractById, updateContract } from '@/services/contracts';
+import { PageIntro } from '@/components/ui/primitives';
 import { useSupabaseBrowser } from '@/hooks/useSupabaseBrowser';
 import { ContractStatus } from '@/types/schema';
 
@@ -113,9 +114,12 @@ export default function EditarContratoPage() {
         ← Volver a Configuración
       </Link>
 
-      <div className="mb-8">
-        <h1 className="text-2xl font-bold">Editar Contrato</h1>
-        <p className="text-sm text-muted mt-1">Actualiza los datos generales del contrato</p>
+      <div className="mb-6">
+        <PageIntro
+          chip="Registro"
+          title="Editar contrato"
+          description={`${name || 'Contrato'} · Actualiza los datos generales, el valor contractual y las fechas.`}
+        />
       </div>
 
       {error && (

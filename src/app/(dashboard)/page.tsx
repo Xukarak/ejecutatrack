@@ -1,9 +1,13 @@
 import Link from 'next/link';
+import { AlertTriangle, Briefcase, Percent, TrendingUp, Wallet } from 'lucide-react';
+import { Decimal } from 'decimal.js';
 import { createClient } from '@/utils/supabase/server';
 import { getContracts } from '@/services/contracts';
 import { getItems } from '@/services/items';
 import { getProgressReports } from '@/services/progress';
-import { avancePonderado } from '@/lib/finance';
+import { getScheduleEntries } from '@/services/schedule';
+import { avancePonderado, suma } from '@/lib/finance';
+import { Badge, Chip, Kpi, PageIntro, type BadgeTone } from '@/components/ui/primitives';
 import type { Contract } from '@/types/schema';
 
 function formatCurrency(value: number) {
@@ -15,34 +19,17 @@ function formatCurrency(value: number) {
   }).format(value);
 }
 
-function getStatusBadgeClass(status: string) {
-  switch (status) {
-    case 'ejecucion':
-      return 'bg-status-ejecucion-bg text-status-ejecucion-text';
-    case 'planificacion':
-      return 'bg-status-planificacion-bg text-status-planificacion-text';
-    case 'suspendido':
-      return 'bg-status-suspendido-bg text-status-suspendido-text';
-    case 'liquidado':
-      return 'bg-status-liquidado-bg text-status-liquidado-text';
-    default:
-      return 'bg-surface-hover text-muted';
-  }
-}
+const STATUS_META: Record<string, { label: string; tone: BadgeTone }> = {
+  ejecucion: { label: 'En Ejecución', tone: 'ok' },
+  planificacion: { label: 'En Planificación', tone: 'neutral' },
+  suspendido: { label: 'Suspendido', tone: 'danger' },
+  liquidado: { label: 'Liquidado', tone: 'info' },
+};
 
-function getStatusLabel(status: string) {
-  switch (status) {
-    case 'ejecucion':
-      return 'En Ejecución';
-    case 'planificacion':
-      return 'En Planificación';
-    case 'suspendido':
-      return 'Suspendido';
-    case 'liquidado':
-      return 'Liquidado';
-    default:
-      return status;
-  }
+interface ContractCardData {
+  contract: Contract;
+  real: number;
+  planned: number;
 }
 
 export default async function DashboardPage() {
@@ -56,107 +43,199 @@ export default async function DashboardPage() {
     error = err instanceof Error ? err.message : 'Error al cargar contratos.';
   }
 
-  // Avance físico general ponderado por contrato (real, desde los reportes de avance)
-  const avanceById: Record<string, number> = {};
-  await Promise.all(
+  const today = new Date().toISOString().slice(0, 10);
+
+  // Avance real y programado a la fecha por contrato (ponderados, precisión decimal)
+  const cards: ContractCardData[] = await Promise.all(
     contracts.map(async (c) => {
       try {
-        const [items, reports] = await Promise.all([
+        const [items, reports, schedule] = await Promise.all([
           getItems(c.id, supabase),
           getProgressReports(c.id, supabase),
+          getScheduleEntries(c.id, supabase),
         ]);
-        const acc: Record<string, number> = {};
-        for (const r of reports) acc[r.item_id] = (acc[r.item_id] || 0) + r.quantity;
-        avanceById[c.id] = avancePonderado(
-          items.map((i) => ({
-            cantidad: acc[i.id] || 0,
-            contratada: i.quantity,
-            valorUnitario: i.unit_value,
-          })),
+
+        const executed: Record<string, number> = {};
+        for (const r of reports) executed[r.item_id] = (executed[r.item_id] || 0) + r.quantity;
+
+        const planned: Record<string, number> = {};
+        for (const s of schedule) {
+          if (s.period_end <= today) {
+            planned[s.item_id] = (planned[s.item_id] || 0) + s.planned_quantity;
+          }
+        }
+
+        const base = items.map((i) => ({
+          contratada: i.quantity,
+          valorUnitario: i.unit_value,
+        }));
+
+        const real = avancePonderado(
+          base.map((b, idx) => ({ ...b, cantidad: executed[items[idx].id] || 0 })),
         ).toNumber();
+        const plan = avancePonderado(
+          base.map((b, idx) => ({ ...b, cantidad: planned[items[idx].id] || 0 })),
+        ).toNumber();
+
+        return { contract: c, real, planned: plan };
       } catch {
-        avanceById[c.id] = 0;
+        return { contract: c, real: 0, planned: 0 };
       }
     }),
   );
 
+  // KPIs de portafolio
+  const portfolioValue = suma(contracts.map((c) => c.initial_value)).toNumber();
+  const totalValueDec = new Decimal(portfolioValue);
+  const weightedAvance = totalValueDec.isZero()
+    ? new Decimal(0)
+    : cards
+        .reduce(
+          (acc, k) => acc.plus(new Decimal(k.real).times(k.contract.initial_value)),
+          new Decimal(0),
+        )
+        .div(totalValueDec);
+  const delayed = cards.filter((k) => k.planned > 0 && k.real - k.planned < 0).length;
+
   return (
-    <div className="mx-auto flex w-full max-w-7xl flex-col px-6 py-8">
-      <div className="mb-8 flex items-center justify-between">
-        <div>
-          <h1 className="text-2xl font-bold">Dashboard de Contratos</h1>
-          <p className="mt-1 text-sm text-muted">Monitoreo técnico y financiero de tus proyectos</p>
-        </div>
-      </div>
+    <div className="mx-auto flex w-full max-w-7xl flex-col gap-6 px-4 py-6 lg:px-6">
+      <PageIntro
+        chip="Portafolio"
+        title="Mis contratos"
+        description="Estado, avance real vs. planeado y valor de cada contrato en una sola lectura."
+        meta={
+          <>
+            <Chip>
+              {contracts.length} contrato{contracts.length === 1 ? '' : 's'}
+            </Chip>
+            {delayed > 0 && <Chip tone="warn">{delayed} con atraso frente al plan</Chip>}
+          </>
+        }
+      />
 
       {error && (
-        <div className="mb-6 rounded-lg border border-red-500/20 bg-status-suspendido-bg p-4 text-sm text-status-suspendido-text">
+        <div className="rounded-lg border border-status-suspendido-text/30 bg-status-suspendido-bg p-4 text-sm text-status-suspendido-text">
           {error}
         </div>
       )}
 
+      {contracts.length > 0 && (
+        <section className="grid gap-3 md:grid-cols-3">
+          <Kpi
+            icon={Briefcase}
+            label="Contratos"
+            value={String(contracts.length)}
+            helper="Registrados en tu portafolio"
+          />
+          <Kpi
+            icon={Wallet}
+            label="Valor del portafolio"
+            value={formatCurrency(portfolioValue)}
+            helper="Suma de valores contractuales"
+          />
+          <Kpi
+            icon={TrendingUp}
+            label="Avance promedio"
+            value={`${weightedAvance.toFixed(2)}%`}
+            helper="Ponderado por valor contractual"
+            tone={delayed > 0 ? 'warning' : 'default'}
+          />
+        </section>
+      )}
+
       {contracts.length === 0 && !error ? (
-        <div className="flex flex-1 flex-col items-center justify-center rounded-xl border border-dashed border-border bg-surface/30 p-12 text-center">
+        <div className="flex flex-1 flex-col items-center justify-center rounded-lg border border-dashed border-border bg-surface/30 p-12 text-center">
           <h3 className="mb-1 text-lg font-medium text-foreground">No hay contratos activos</h3>
           <p className="mb-6 max-w-sm text-sm text-muted">
             Para comenzar el control técnico y financiero, registra tu primer contrato de obra.
           </p>
           <Link
             href="/contratos/nuevo"
-            className="rounded-lg border border-border bg-surface-hover px-4 py-2.5 text-sm font-semibold text-muted transition-all hover:bg-surface-hover"
+            className="rounded-lg border border-border bg-surface-hover px-4 py-2.5 text-sm font-semibold text-muted transition-all hover:text-foreground"
           >
             Crear tu primer contrato
           </Link>
         </div>
       ) : (
-        <div className="grid grid-cols-1 items-start gap-6 md:grid-cols-2 lg:grid-cols-3">
-          {contracts.map((c) => {
-            const avance = avanceById[c.id] ?? 0;
+        <section className="grid grid-cols-1 items-start gap-4 md:grid-cols-2 xl:grid-cols-3">
+          {cards.map(({ contract: c, real, planned }) => {
+            const meta = STATUS_META[c.status] ?? { label: c.status, tone: 'neutral' as BadgeTone };
+            const deviation = real - planned;
+            const hasPlan = planned > 0;
             return (
               <Link
                 key={c.id}
                 href={`/contratos/${c.id}/configuracion`}
-                className="group flex flex-col gap-4 rounded-xl border border-border bg-surface p-6 shadow-lg transition-all duration-200 hover:border-border hover:bg-surface-hover"
+                className="flex flex-col gap-4 rounded-lg border border-border bg-surface p-5 transition-colors hover:border-primary/40"
               >
-                <div className="flex items-start justify-between gap-4">
+                <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0">
-                    <h3 className="truncate text-lg font-semibold text-foreground transition-colors group-hover:text-primary">
-                      {c.name}
-                    </h3>
-                    <span className="mt-1 block truncate text-xs text-muted">{c.client}</span>
+                    <h3 className="truncate text-base font-semibold text-foreground">{c.name}</h3>
+                    <p className="mt-1 truncate text-xs text-muted">
+                      {c.client} · {c.code}
+                    </p>
                   </div>
-                  <span
-                    className={`whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-semibold capitalize ${getStatusBadgeClass(
-                      c.status,
-                    )}`}
-                  >
-                    {getStatusLabel(c.status)}
-                  </span>
+                  <Badge tone={meta.tone}>{meta.label}</Badge>
                 </div>
 
-                <div className="mt-2">
-                  <span className="block text-xs text-subtle">Valor del Contrato</span>
-                  <span className="block text-xl font-bold tracking-tight text-foreground md:text-2xl">
+                <div>
+                  <p className="text-xs text-subtle">Valor contractual</p>
+                  <p className="mt-1 text-xl font-bold tabular-nums tracking-tight text-foreground">
                     {formatCurrency(c.initial_value)}
-                  </span>
+                  </p>
                 </div>
 
-                <div className="mt-2 flex flex-col gap-2">
-                  <div className="flex items-center justify-between text-xs">
-                    <span className="text-muted">Avance Físico</span>
-                    <span className="font-semibold text-primary">{avance.toFixed(2)}%</span>
+                <div className="flex flex-col gap-2.5">
+                  <div>
+                    <div className="mb-1 flex items-center justify-between text-xs">
+                      <span className="text-muted">Avance real</span>
+                      <span className="font-semibold tabular-nums text-foreground">
+                        {real.toFixed(2)}%
+                      </span>
+                    </div>
+                    <div className="h-2 overflow-hidden rounded-full bg-surface-hover">
+                      <div
+                        className="h-full rounded-full bg-primary"
+                        style={{ width: `${Math.min(real, 100)}%` }}
+                      />
+                    </div>
                   </div>
-                  <div className="h-2 w-full overflow-hidden rounded-full bg-surface-hover">
-                    <div
-                      className="h-full rounded-full bg-primary/70 transition-all duration-300"
-                      style={{ width: `${Math.min(avance, 100)}%` }}
-                    />
+                  <div>
+                    <div className="mb-1 flex items-center justify-between text-xs">
+                      <span className="text-muted">Planeado a la fecha</span>
+                      <span className="font-semibold tabular-nums text-foreground">
+                        {planned.toFixed(2)}%
+                      </span>
+                    </div>
+                    <div className="h-2 overflow-hidden rounded-full bg-surface-hover">
+                      <div
+                        className="h-full rounded-full bg-status-liquidado-text"
+                        style={{ width: `${Math.min(planned, 100)}%` }}
+                      />
+                    </div>
                   </div>
+                </div>
+
+                <div className="flex items-center justify-between border-t border-border pt-3 text-xs">
+                  <span className="inline-flex items-center gap-1.5 text-muted">
+                    <Percent className="h-3.5 w-3.5" />
+                    Desviación: {deviation.toFixed(1)} pts
+                  </span>
+                  {!hasPlan ? (
+                    <Badge tone="neutral">Sin programación</Badge>
+                  ) : deviation < 0 ? (
+                    <Badge tone="warn">
+                      <AlertTriangle className="mr-1 h-3 w-3" />
+                      Atraso
+                    </Badge>
+                  ) : (
+                    <Badge tone="ok">En tiempo</Badge>
+                  )}
                 </div>
               </Link>
             );
           })}
-        </div>
+        </section>
       )}
     </div>
   );
