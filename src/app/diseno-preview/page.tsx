@@ -61,10 +61,15 @@ const costRows = [
 ];
 
 const navItems = [
-  { label: 'Mis contratos', icon: FolderKanban, active: false, href: '#' },
-  { label: 'Configuracion', icon: Settings, active: false, href: '#' },
+  { label: 'Mis contratos', icon: FolderKanban, active: false, href: '/diseno-preview/contratos' },
+  { label: 'Configuracion', icon: Settings, active: false, href: '/diseno-preview/configuracion' },
   { label: 'Presupuesto', icon: FileText, active: false, href: '/diseno-preview/presupuesto' },
-  { label: 'Programacion', icon: CalendarDays, active: false, href: '#' },
+  {
+    label: 'Programacion',
+    icon: CalendarDays,
+    active: false,
+    href: '/diseno-preview/programacion',
+  },
   { label: 'Costos', icon: Wallet, active: true, href: '/diseno-preview' },
   {
     label: 'Dashboard financiero',
@@ -72,7 +77,7 @@ const navItems = [
     active: false,
     href: '/diseno-preview/dashboard',
   },
-  { label: 'Colaboradores', icon: Users, active: false, href: '#' },
+  { label: 'Subcontratistas', icon: Users, active: false, href: '/diseno-preview/subcontratistas' },
 ];
 
 function StatusBadge({ status }: { status: string }) {
