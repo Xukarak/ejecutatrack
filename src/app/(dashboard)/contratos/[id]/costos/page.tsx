@@ -3,6 +3,15 @@
 import React, { useEffect, useState, useCallback, useMemo } from 'react';
 import { useParams } from 'next/navigation';
 import Link from 'next/link';
+import {
+  ArrowLeft,
+  CircleDollarSign,
+  Layers,
+  Pencil,
+  Plus,
+  ReceiptText,
+  Trash2,
+} from 'lucide-react';
 import { useSupabaseBrowser } from '@/hooks/useSupabaseBrowser';
 import { getContractById, getContractMembers } from '@/services/contracts';
 import { getItems } from '@/services/items';
@@ -14,6 +23,7 @@ import {
 } from '@/services/costs';
 import { getCurrentUser } from '@/services/auth';
 import { suma } from '@/lib/finance';
+import { Badge, Chip, Kpi, PageIntro, SectionCard } from '@/components/ui/primitives';
 import { Contract, ContractItem, CostRecord, CostCategory } from '@/types/schema';
 
 export default function CostosContratoPage() {
@@ -186,6 +196,9 @@ export default function CostosContratoPage() {
     return suma(costs.map((c) => c.value)).toNumber();
   }, [costs]);
 
+  const activeCategories = useMemo(() => new Set(costs.map((c) => c.category)).size, [costs]);
+  const hasActiveFilters = Boolean(filterCategory || filterStartDate || filterEndDate);
+
   const formatCurrency = (val: number) => {
     return new Intl.NumberFormat('es-CO', {
       style: 'currency',
@@ -208,88 +221,79 @@ export default function CostosContratoPage() {
     return labels[cat] || cat;
   };
 
+  const filterInputClass =
+    'h-10 w-full rounded-lg border border-border bg-input px-3 text-sm text-foreground outline-none focus:border-primary';
+
   return (
-    <div className="mx-auto flex w-full max-w-6xl flex-col px-6 py-8">
+    <div className="mx-auto flex w-full max-w-7xl flex-col gap-6 px-4 py-6 lg:px-6">
       {/* Enlace para volver */}
       <Link
         href="/"
-        className="text-xs text-muted hover:text-primary mb-6 flex items-center gap-1.5 transition-colors"
+        className="flex items-center gap-1.5 text-xs text-muted transition-colors hover:text-primary"
       >
-        <svg
-          xmlns="http://www.w3.org/2000/svg"
-          fill="none"
-          viewBox="0 0 24 24"
-          strokeWidth="2"
-          stroke="currentColor"
-          className="w-3.5 h-3.5"
-        >
-          <path
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18"
-          />
-        </svg>
+        <ArrowLeft className="h-3.5 w-3.5" />
         Volver a Contratos
       </Link>
 
-      {/* Cabecera y Resumen CRA */}
-      {contract && (
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 mb-8 border-b border-border pb-6">
-          <div>
-            <h1 className="text-2xl font-bold">{contract.name}</h1>
-            <p className="text-sm text-muted mt-1">Control de costos reales acumulados (CRA)</p>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-4">
-            <div className="bg-surface border border-border p-4 rounded-xl shadow-lg min-w-48">
-              <span className="text-[10px] text-subtle uppercase tracking-wider block font-semibold">
-                Costo Real Acumulado (CRA)
-              </span>
-              <span className="text-lg font-bold text-foreground block mt-0.5">
-                {formatCurrency(cra)}
-              </span>
-            </div>
-          </div>
-        </div>
-      )}
+      <PageIntro
+        chip="Control operacional"
+        title="Costos"
+        description={`${contract?.name ?? 'Contrato'} · Registro, validación y lectura financiera de egresos por categoría, proveedor e ítem de obra.`}
+        meta={
+          <>
+            <Chip>
+              {costs.length} movimiento{costs.length === 1 ? '' : 's'}
+            </Chip>
+            {hasActiveFilters && <Chip tone="info">Filtros activos</Chip>}
+          </>
+        }
+      />
 
       {/* Notificaciones */}
       {success && (
-        <div className="mb-6 p-4 rounded-lg bg-status-ejecucion-bg border border-primary/20 text-status-ejecucion-text text-sm flex items-center gap-2">
-          <svg
-            xmlns="http://www.w3.org/2000/svg"
-            fill="none"
-            viewBox="0 0 24 24"
-            strokeWidth="2.5"
-            stroke="currentColor"
-            className="w-5 h-5"
-          >
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
-            />
-          </svg>
+        <div className="rounded-lg border border-primary/20 bg-status-ejecucion-bg p-4 text-sm text-status-ejecucion-text">
           {success}
         </div>
       )}
-
       {error && (
-        <div className="mb-6 p-4 rounded-lg bg-status-suspendido-bg border border-red-500/20 text-status-suspendido-text text-sm">
+        <div className="rounded-lg border border-status-suspendido-text/30 bg-status-suspendido-bg p-4 text-sm text-status-suspendido-text">
           {error}
         </div>
       )}
 
-      {/* Panel de Filtros */}
-      <div className="bg-surface border border-border rounded-xl p-6 shadow-lg mb-8">
-        <h3 className="text-sm font-semibold mb-4 text-foreground">Filtros de Búsqueda</h3>
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-4 items-end">
+      {/* KPIs */}
+      <section className="grid gap-3 md:grid-cols-3">
+        <Kpi
+          icon={CircleDollarSign}
+          label="Costo real acumulado"
+          value={formatCurrency(cra)}
+          helper={
+            hasActiveFilters ? 'Suma de los egresos filtrados' : 'Total de egresos del contrato'
+          }
+        />
+        <Kpi
+          icon={ReceiptText}
+          label="Movimientos"
+          value={String(costs.length)}
+          helper="Egresos registrados en la vista"
+        />
+        <Kpi
+          icon={Layers}
+          label="Categorías activas"
+          value={String(activeCategories)}
+          helper="De 7 categorías disponibles"
+        />
+      </section>
+
+      {/* Toolbar de filtros */}
+      <section className="rounded-lg border border-border bg-surface p-4">
+        <div className="grid grid-cols-1 items-end gap-3 md:grid-cols-4">
           <div>
-            <label className="block text-xs text-muted mb-1.5 font-medium">Categoría</label>
+            <label className="mb-1.5 block text-xs font-medium text-muted">Categoría</label>
             <select
               value={filterCategory}
               onChange={(e) => setFilterCategory(e.target.value)}
-              className="bg-input border border-border focus:border-primary text-foreground rounded-lg px-3 py-2 outline-none w-full text-xs"
+              className={filterInputClass}
             >
               <option value="">Todas</option>
               <option value="materiales">Materiales</option>
@@ -301,139 +305,188 @@ export default function CostosContratoPage() {
               <option value="otros">Otros</option>
             </select>
           </div>
-
           <div>
-            <label className="block text-xs text-muted mb-1.5 font-medium">Desde</label>
+            <label className="mb-1.5 block text-xs font-medium text-muted">Desde</label>
             <input
               type="date"
               value={filterStartDate}
               onChange={(e) => setFilterStartDate(e.target.value)}
-              className="bg-input border border-border focus:border-primary text-foreground rounded-lg px-3 py-2 outline-none w-full text-xs"
+              className={filterInputClass}
             />
           </div>
-
           <div>
-            <label className="block text-xs text-muted mb-1.5 font-medium">Hasta</label>
+            <label className="mb-1.5 block text-xs font-medium text-muted">Hasta</label>
             <input
               type="date"
               value={filterEndDate}
               onChange={(e) => setFilterEndDate(e.target.value)}
-              className="bg-input border border-border focus:border-primary text-foreground rounded-lg px-3 py-2 outline-none w-full text-xs"
+              className={filterInputClass}
             />
           </div>
-
-          <div>
-            <button
-              onClick={handleClearFilters}
-              className="w-full bg-surface-hover text-muted hover:bg-surface-hover font-semibold px-4 py-2.5 rounded-lg text-xs cursor-pointer border border-border transition-colors"
-            >
-              Limpiar Filtros
-            </button>
-          </div>
+          <button
+            onClick={handleClearFilters}
+            className="h-10 rounded-lg border border-border bg-surface-hover px-4 text-sm font-semibold text-muted transition-colors hover:text-foreground"
+          >
+            Limpiar filtros
+          </button>
         </div>
-      </div>
+      </section>
 
-      {/* Listado de Costos */}
-      <div className="bg-surface border border-border rounded-xl p-6 shadow-lg">
-        <div className="flex items-center justify-between border-b border-border pb-4 mb-6">
-          <h2 className="text-base font-semibold">Registro de Egresos</h2>
-          {canEdit && (
+      {/* Registro de egresos */}
+      <SectionCard
+        title="Registro de egresos"
+        subtitle={`${costs.length} movimiento${costs.length === 1 ? '' : 's'} en la vista`}
+        action={
+          canEdit ? (
             <button
               onClick={handleOpenCreateModal}
-              className="bg-primary text-primary-foreground hover:bg-primary-hover font-semibold px-4 py-2 rounded-lg flex items-center gap-1.5 transition-all text-sm cursor-pointer shadow-md"
+              className="inline-flex h-9 items-center gap-2 rounded-lg bg-primary px-3 text-sm font-semibold text-primary-foreground hover:bg-primary-hover"
             >
-              + Nuevo Costo
+              <Plus className="h-4 w-4" />
+              Nuevo costo
             </button>
-          )}
-        </div>
-
+          ) : undefined
+        }
+      >
         {loading ? (
-          <div className="h-64 animate-pulse bg-surface rounded-xl" />
+          <div className="h-64 animate-pulse bg-surface" />
         ) : costs.length === 0 ? (
-          <div className="py-12 text-center text-sm text-subtle border border-dashed border-border rounded-xl">
+          <div className="p-8 text-center text-sm text-subtle">
             No se han registrado egresos o costos reales.
             {canEdit && (
               <>
                 <br />
-                Haz clic en &quot;+ Nuevo Costo&quot; para registrar el primero.
+                Haz clic en &quot;Nuevo costo&quot; para registrar el primero.
               </>
             )}
           </div>
         ) : (
-          <div className="overflow-x-auto rounded-lg border border-border bg-surface">
-            <table className="w-full text-sm text-left text-muted">
-              <thead className="text-xs uppercase bg-surface-hover text-muted border-b border-border font-semibold tracking-wider">
-                <tr>
-                  <th scope="col" className="px-6 py-3.5">
-                    Fecha
-                  </th>
-                  <th scope="col" className="px-6 py-3.5">
-                    Categoría
-                  </th>
-                  <th scope="col" className="px-6 py-3.5">
-                    Concepto
-                  </th>
-                  <th scope="col" className="px-6 py-3.5">
-                    Proveedor
-                  </th>
-                  <th scope="col" className="px-6 py-3.5 text-center">
-                    Ítem
-                  </th>
-                  <th scope="col" className="px-6 py-3.5 text-right">
-                    Valor
-                  </th>
-                  {canEdit && (
-                    <th scope="col" className="px-6 py-3.5 text-right">
-                      Acciones
-                    </th>
-                  )}
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-border">
-                {costs.map((cost) => {
-                  const associatedItem = items.find((i) => i.id === cost.item_id);
-                  return (
-                    <tr key={cost.id} className="hover:bg-surface-hover transition-colors">
-                      <td className="px-6 py-4 font-medium text-muted">{cost.date}</td>
-                      <td className="px-6 py-4">
-                        <span className="bg-surface-hover text-muted text-[10px] uppercase font-semibold px-2 py-1 rounded">
-                          {getCategoryLabel(cost.category)}
-                        </span>
-                      </td>
-                      <td className="px-6 py-4 text-muted font-medium">{cost.concept}</td>
-                      <td className="px-6 py-4 text-muted">{cost.provider || 'N/A'}</td>
-                      <td className="px-6 py-4 text-center font-bold text-primary">
-                        {associatedItem ? associatedItem.code : '-'}
-                      </td>
-                      <td className="px-6 py-4 text-right font-bold text-foreground">
-                        {formatCurrency(cost.value)}
-                      </td>
-                      {canEdit && (
-                        <td className="px-6 py-4 text-right whitespace-nowrap">
-                          <div className="flex justify-end gap-2">
-                            <button
-                              onClick={() => handleOpenEditModal(cost)}
-                              className="text-xs text-muted hover:text-foreground bg-input border border-border hover:bg-surface-hover px-2.5 py-1.5 rounded-lg transition-all cursor-pointer"
-                            >
-                              Editar
-                            </button>
-                            <button
-                              onClick={() => handleDeleteCost(cost.id)}
-                              className="text-xs text-red-500 hover:text-red-400 bg-red-500/5 hover:bg-red-500/10 border border-red-500/10 hover:border-red-500/30 px-2.5 py-1.5 rounded-lg transition-all cursor-pointer"
-                            >
-                              Eliminar
-                            </button>
-                          </div>
+          <>
+            {/* Tabla — escritorio */}
+            <div className="hidden overflow-x-auto md:block">
+              <table className="w-full min-w-[860px] text-left text-sm text-muted">
+                <thead className="border-b border-border bg-surface-hover text-xs uppercase text-subtle">
+                  <tr>
+                    <th className="px-4 py-3 font-semibold">Fecha</th>
+                    <th className="px-4 py-3 font-semibold">Categoría</th>
+                    <th className="px-4 py-3 font-semibold">Concepto</th>
+                    <th className="px-4 py-3 font-semibold">Proveedor</th>
+                    <th className="px-4 py-3 text-center font-semibold">Ítem</th>
+                    <th className="px-4 py-3 text-right font-semibold">Valor</th>
+                    {canEdit && <th className="px-4 py-3 text-right font-semibold">Acciones</th>}
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-border">
+                  {costs.map((cost) => {
+                    const associatedItem = items.find((i) => i.id === cost.item_id);
+                    return (
+                      <tr key={cost.id} className="transition-colors hover:bg-surface-hover">
+                        <td className="px-4 py-3 tabular-nums">{cost.date}</td>
+                        <td className="px-4 py-3">
+                          <Badge>{getCategoryLabel(cost.category)}</Badge>
                         </td>
+                        <td className="px-4 py-3 font-medium text-foreground">{cost.concept}</td>
+                        <td className="px-4 py-3">{cost.provider || '—'}</td>
+                        <td className="px-4 py-3 text-center font-semibold text-primary">
+                          {associatedItem ? associatedItem.code : '—'}
+                        </td>
+                        <td className="px-4 py-3 text-right font-bold tabular-nums text-foreground">
+                          {formatCurrency(cost.value)}
+                        </td>
+                        {canEdit && (
+                          <td className="px-4 py-3">
+                            <div className="flex justify-end gap-2">
+                              <button
+                                onClick={() => handleOpenEditModal(cost)}
+                                title="Modificar costo"
+                                className="rounded-lg border border-border bg-input p-2 text-muted transition-colors hover:bg-surface-hover hover:text-foreground"
+                              >
+                                <Pencil className="h-3.5 w-3.5" />
+                              </button>
+                              <button
+                                onClick={() => handleDeleteCost(cost.id)}
+                                title="Eliminar costo"
+                                className="rounded-lg border border-status-suspendido-text/20 bg-status-suspendido-bg p-2 text-status-suspendido-text transition-colors hover:border-status-suspendido-text/40"
+                              >
+                                <Trash2 className="h-3.5 w-3.5" />
+                              </button>
+                            </div>
+                          </td>
+                        )}
+                      </tr>
+                    );
+                  })}
+                </tbody>
+                <tfoot className="border-t border-border bg-surface-hover">
+                  <tr>
+                    <td className="px-4 py-3 text-sm font-bold text-foreground" colSpan={5}>
+                      Total {hasActiveFilters ? 'filtrado' : 'acumulado'}
+                    </td>
+                    <td className="px-4 py-3 text-right text-sm font-bold tabular-nums text-foreground">
+                      {formatCurrency(cra)}
+                    </td>
+                    {canEdit && <td className="px-4 py-3" />}
+                  </tr>
+                </tfoot>
+              </table>
+            </div>
+
+            {/* Tarjetas — móvil */}
+            <div className="divide-y divide-border md:hidden">
+              {costs.map((cost) => {
+                const associatedItem = items.find((i) => i.id === cost.item_id);
+                return (
+                  <article key={cost.id} className="p-4">
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="min-w-0">
+                        <p className="text-sm font-semibold text-foreground">{cost.concept}</p>
+                        <p className="mt-1 text-xs text-muted">
+                          {cost.date} · {getCategoryLabel(cost.category)}
+                          {associatedItem ? ` · Ítem ${associatedItem.code}` : ''}
+                        </p>
+                      </div>
+                      {canEdit && (
+                        <div className="flex flex-none gap-2">
+                          <button
+                            onClick={() => handleOpenEditModal(cost)}
+                            title="Modificar costo"
+                            className="rounded-lg border border-border bg-input p-2 text-muted"
+                          >
+                            <Pencil className="h-3.5 w-3.5" />
+                          </button>
+                          <button
+                            onClick={() => handleDeleteCost(cost.id)}
+                            title="Eliminar costo"
+                            className="rounded-lg border border-status-suspendido-text/20 bg-status-suspendido-bg p-2 text-status-suspendido-text"
+                          >
+                            <Trash2 className="h-3.5 w-3.5" />
+                          </button>
+                        </div>
                       )}
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
+                    </div>
+                    <div className="mt-4 grid grid-cols-2 gap-3 text-sm">
+                      <div>
+                        <p className="text-xs text-subtle">Proveedor</p>
+                        <p className="mt-1 text-muted">{cost.provider || '—'}</p>
+                      </div>
+                      <div className="text-right">
+                        <p className="text-xs text-subtle">Valor</p>
+                        <p className="mt-1 font-bold tabular-nums text-foreground">
+                          {formatCurrency(cost.value)}
+                        </p>
+                      </div>
+                    </div>
+                  </article>
+                );
+              })}
+              <div className="flex items-center justify-between bg-surface-hover p-4 text-sm font-bold text-foreground">
+                <span>Total {hasActiveFilters ? 'filtrado' : 'acumulado'}</span>
+                <span className="tabular-nums">{formatCurrency(cra)}</span>
+              </div>
+            </div>
+          </>
         )}
-      </div>
+      </SectionCard>
 
       {/* Modal Form */}
       {showModal && (
@@ -606,7 +659,7 @@ export default function CostosContratoPage() {
                 <button
                   type="button"
                   onClick={() => setShowModal(false)}
-                  className="bg-surface-hover text-muted hover:bg-surface-hover font-semibold px-4 py-2 rounded-lg text-sm cursor-pointer border border-border"
+                  className="bg-surface-hover text-muted hover:text-foreground font-semibold px-4 py-2 rounded-lg text-sm cursor-pointer border border-border"
                   disabled={saving}
                 >
                   Cancelar
