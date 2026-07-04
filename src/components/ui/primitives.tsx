@@ -91,18 +91,18 @@ export function Kpi({
           : 'border-primary/20 bg-primary/10 text-primary';
 
   return (
-    <section className="rounded-lg border border-border bg-surface p-4">
-      <div className="flex items-start justify-between gap-4">
-        <div>
-          <p className="text-xs font-semibold uppercase text-subtle">{label}</p>
-          <p className="mt-2 text-2xl font-bold tabular-nums tracking-tight text-foreground">
-            {value}
-          </p>
-        </div>
-        <div className={`rounded-lg border p-2 ${toneClass}`}>
+    <section className="min-w-0 rounded-lg border border-border bg-surface p-4">
+      {/* Etiqueta e ícono en la fila superior; el valor va debajo a ancho completo para
+          que montos largos ($ 45.000.000) nunca empujen el ícono fuera de la tarjeta. */}
+      <div className="flex items-start justify-between gap-3">
+        <p className="min-w-0 text-xs font-semibold uppercase text-subtle">{label}</p>
+        <div className={`flex-none rounded-lg border p-2 ${toneClass}`}>
           <Icon className="h-4 w-4" />
         </div>
       </div>
+      <p className="mt-2 break-words text-xl font-bold tabular-nums tracking-tight text-foreground xl:text-2xl">
+        {value}
+      </p>
       <p className="mt-3 text-xs text-muted">{helper}</p>
     </section>
   );
