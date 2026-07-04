@@ -4,6 +4,94 @@ Todos los cambios notables en este proyecto serán documentados en este archivo.
 
 ---
 
+## [v0.6.1] - 2026-07-02 — Modificar/Eliminar en Subcontratistas y mejoras al laboratorio visual
+
+### Añadido
+
+- **Modificar y Eliminar** en las tablas de Subcontratistas y Cortes de Cobro (solo roles con
+  permiso de edición). Los modales existentes se reutilizan en modo edición; al editar un corte,
+  el subcontratista y el ítem no se reasignan (identidad del corte).
+- **Guards de borrado:** no se puede eliminar un subcontratista con cortes registrados (la BD
+  tiene `ON DELETE CASCADE` y los arrastraría en silencio), ni un corte en estado `pagado`
+  (registro contable). Con pruebas (77 en verde). Verificado en vivo: guard bloqueó eliminar a un
+  subcontratista con corte; eliminación exitosa de uno sin cortes; edición de corte con selects
+  bloqueados y actualización correcta.
+- La vista previa de sobre-cobro descuenta la propia cantidad del corte al editarlo (no se cuenta
+  dos veces).
+
+### Laboratorio visual (`/diseno-preview`) — revisión de supervisión
+
+- **Corregido el mismo defecto del Hito 5:** la propuesta usaba 69 ocurrencias de colores fijos
+  calibrados solo para fondo oscuro (`text-amber-100`, `text-emerald-200`, etc. — ilegibles en
+  Claro/Campo). Migrados a los tokens semánticos `status-*`; la propuesta ahora funciona en los
+  3 temas (verificado con capturas en Oscuro y Claro).
+- Se agregó el **ThemeToggle** a los headers del laboratorio para evaluar la propuesta en
+  cualquier tema con un clic.
+
+---
+
+## [v0.6.0] - 2026-07-01 — Cierre Hito 6: Subcontratistas y Cortes de Cobro
+
+### Añadido
+
+- **Módulo de Subcontratistas** (`/contratos/[id]/subcontratistas`): ficha (nombre, NIT/Cédula,
+  especialidad, teléfono) y listado — `services/subcontractors.ts`.
+- **Cortes de Cobro:** registro de actas parciales (subcontratista, ítem, cantidad, valor, fecha),
+  checkbox de seguridad social verificada, y control de estado (Pendiente/Aprobado/Pagado/Rechazado)
+  con badges reutilizando los tokens de estado ya existentes.
+- **Guard de seguridad social:** `updatePaymentCutStatus` bloquea en la aplicación (mensaje claro en
+  español) aprobar o pagar un corte sin seguridad social verificada, reforzando el constraint de BD
+  `cut_requires_social_security`.
+- **Alerta de sobre-cobro:** nuevo helper `finance.excedeCantidadEjecutada` (con pruebas) compara lo
+  cobrado (cortes aprobados/pagados) de un subcontratista en un ítem contra el avance físico real
+  ejecutado (`progress_reports`); se muestra en la lista y como vista previa al crear un corte, usando
+  el token `status-alerta` (sin emoji, aprendizaje de la corrección del Hito 5).
+- **Un ítem, un subcontratista:** el selector de ítems en "Nuevo Corte" solo ofrece ítems libres o
+  ya asignados al subcontratista elegido; si se intenta guardar un ítem ya tomado por otro
+  subcontratista, se bloquea con mensaje claro. Esto confirma que la alerta de sobre-cobro (evaluada
+  por par subcontratista+ítem) es equivalente a evaluarla por ítem.
+- Habilitado "Subcontratistas" en el App Shell (antes marcador "pronto").
+- 12 pruebas nuevas (`finance.excedeCantidadEjecutada` + `services/subcontractors`), todas en verde.
+- Construido con tokens semánticos desde el inicio — 0 clases fijas (`grep` verificado).
+- **Verificado en vivo** contra Supabase real: alta de subcontratista, alta de corte con vista previa
+  de sobre-cobro, bloqueo de aprobación sin seguridad social, aprobación exitosa tras verificar, y
+  filtro de ítems por subcontratista — en Modo Oscuro y Claro, sin errores de consola.
+
+---
+
+## [v0.5.1] - 2026-07-01 — Correcciones de supervisión al Dashboard Financiero (Hito 5)
+
+Revisión rigurosa del dashboard técnico-financiero (`/contratos/[id]/dashboard`, introducido sin
+supervisión previa). Hallazgos verificados en vivo (capturas en los 3 temas) y corregidos:
+
+### Corregido
+
+- **Crítico — KPIs ilegibles en Modo Claro y Campo:** el dashboard usaba clases fijas (`text-white`,
+  `bg-neutral-800`, etc.) en vez de tokens semánticos. Los valores de Costo Real Acumulado y Utilidad
+  Neta eran texto blanco sobre tarjeta blanca (invisibles). Migrado a tokens; verificado en los 3 temas.
+- **Alto — Violaba su propia especificación de precisión:** `dashboard.spec.md` exige cálculos con
+  `decimal.js`, pero VTP/VEF/CRA y el total por categoría se calculaban con `number` nativo
+  (`.reduce()`). Se extrajo `finance.calcularKPIsBase()` (con pruebas) y se usa también `finance.suma`
+  para el CRA, el total por categoría y el total del donut.
+- **Medio — Semáforo con emoji:** reemplazado por un badge con punto de color, consistente con el
+  patrón de badges (`status-*-bg`/`status-*-text`) usado en el resto de la app. Se detectó y corrigió
+  además un mismatch: el estado "Alerta" (amarillo) usaba el token gris de `planificacion` — se agregó
+  un token `status-alerta` propio (3 temas) para los 3 estados del semáforo.
+- **Medio — Fallback de IVA inconsistente:** la etiqueta mostraba `?? 19` mientras el cálculo usaba
+  `?? 0`, pudiendo mostrar "19%" en pantalla mientras se cobraba $0 de IVA si `tax_settings` no
+  cargaba. Ahora la UI muestra `financialMetrics.ivaPct`, el mismo valor usado en el cálculo (fuente
+  única de verdad).
+- **Menor:** eliminada la clase `bg-neutral-750` (no existe en Tailwind; el hover no generaba ningún
+  estilo).
+
+### Añadido
+
+- `finance.calcularKPIsBase()` + 4 pruebas (incluye caso de arrastre de coma flotante 0.1+0.2) que
+  cubren la derivación real de VTP/VEF/CRA usada por la pantalla — antes sin ningún test.
+- Tokens `--color-status-alerta-bg/text` en los 3 temas.
+
+---
+
 ## [v0.4.0] - 2026-06-30 — Cierre Hito 4: Costos Reales
 
 ### Añadido

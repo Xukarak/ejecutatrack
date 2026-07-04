@@ -59,7 +59,11 @@ export default function AppShell({
           icon: Calendar,
         },
         { href: `/contratos/${contractId}/costos`, label: 'Costos', icon: Wallet },
-        { label: 'Subcontratistas', icon: Users, disabled: true },
+        {
+          href: `/contratos/${contractId}/subcontratistas`,
+          label: 'Subcontratistas',
+          icon: Users,
+        },
         {
           href: `/contratos/${contractId}/dashboard`,
           label: 'Dashboard financiero',

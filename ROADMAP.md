@@ -82,26 +82,29 @@ El desarrollo de EjecutaTrack se estructurará de forma incremental a través de
 ## Hito 5: Dashboard Técnico-Financiero (v0.5.0)
 
 - **Objetivo:** Proveer la interfaz central de diagnóstico para el Director de Proyecto, cruzando el avance real vs. el costo real y la rentabilidad del contrato.
+- **Estado:** Completado (con correcciones de supervisión aplicadas — ver CHANGELOG v0.5.1).
 - **Alcance:**
-  - Indicadores principales de salud de la obra: Valor Contractual, Valor Ejecutado Físico, Costos Reales Totales, Utilidad Bruta y Utilidad Neta estimada.
+  - Indicadores principales de salud de la obra: Valor Contractual, Valor Ejecutado Físico, Costos Reales Totales, Utilidad Bruta y Utilidad Neta estimada — todo con precisión decimal (`finance.calcularKPIsBase`).
   - Margen de rentabilidad en porcentaje.
-  - Gráfico de barra: Presupuesto base vs. Costos Reales.
-  - Gráfico de pastel: Costos clasificados por categorías.
-  - Alertas visuales de rentabilidad (Verde: Saludable, Amarillo: Alerta, Rojo: Pérdida).
-- **Hito de cierre:** El director puede visualizar con precisión matemática el margen neto actual del proyecto.
+  - Gráfico de barra: Presupuesto base vs. Ejecutado vs. Costos Reales.
+  - Gráfico de pastel (donut): Costos clasificados por categorías.
+  - Semáforo de rentabilidad (Verde: Saludable, Amarillo: Alerta, Rojo: Pérdida) como badge tematizado.
+- **Hito de cierre:** El director puede visualizar con precisión matemática el margen neto actual del proyecto, en los 3 temas (Oscuro/Claro/Campo). Pruebas de `calcularKPIsBase` y de las fórmulas del dashboard en verde.
 
 ---
 
 ## Hito 6: Cortes y Control de Subcontratistas (v0.6.0)
 
 - **Objetivo:** Administrar los pagos parciales a los subcontratistas vinculando sus cobros al avance real registrado en la obra y auditando la seguridad social.
+- **Estado:** Completado (pendiente verificación visual en vivo).
 - **Alcance:**
-  - Módulo de subcontratistas (Nombre, NIT/Cédula, contacto).
-  - Registro de actas/cortes de cobro (Subcontratista, ítem de obra, cantidad que cobra).
-  - Validación del estado de pago de la planilla de seguridad social del mes corriente.
-  - Control de estados del corte: _Pendiente_, _Aprobado_, _Pagado_, _Rechazado_.
-  - Advertencia visual si el subcontratista cobra más cantidades de las que realmente han sido reportadas como ejecutadas en campo.
-- **Hito de cierre:** El sistema restringe la aprobación de pagos si no hay verificación de planilla de seguridad social o si el cobro excede la ejecución.
+  - Módulo de subcontratistas (Nombre, NIT/Cédula, especialidad, contacto) — `services/subcontractors.ts`.
+  - Registro de actas/cortes de cobro (Subcontratista, ítem de obra, cantidad, valor, fecha).
+  - Checkbox de verificación de seguridad social por corte.
+  - Control de estados del corte: _Pendiente_, _Aprobado_, _Pagado_, _Rechazado_ (badges reutilizando los tokens de estado existentes).
+  - Advertencia visual (`finance.excedeCantidadEjecutada`) si lo cobrado (confirmado) por un subcontratista en un ítem supera el avance físico real ejecutado — tanto en la lista como en vista previa al crear un corte.
+- **Hito de cierre:** El sistema bloquea (app + constraint de BD `cut_requires_social_security`) aprobar o pagar un corte sin seguridad social verificada, y advierte visualmente el sobre-cobro. 12 pruebas nuevas en verde (`finance` + `services/subcontractors`).
+- **Regla de negocio confirmada:** un ítem de obra solo puede estar ligado a un subcontratista. El formulario de "Nuevo Corte" filtra el selector de ítems (solo libres o ya asignados al subcontratista elegido) y bloquea al guardar si se intenta reasignar un ítem ya tomado por otro. Con esta regla, la alerta de sobre-cobro por par subcontratista+ítem es equivalente a evaluarla por ítem.
 
 ---
 

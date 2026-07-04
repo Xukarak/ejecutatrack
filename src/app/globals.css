@@ -25,6 +25,8 @@
   --color-status-suspendido-text: #ef4444;
   --color-status-liquidado-bg: rgba(59, 130, 246, 0.1);
   --color-status-liquidado-text: #3b82f6;
+  --color-status-alerta-bg: rgba(251, 191, 36, 0.1);
+  --color-status-alerta-text: #fbbf24;
 }
 
 /* ===== Modo Claro ===== */
@@ -51,6 +53,8 @@
   --color-status-suspendido-text: #dc2626;
   --color-status-liquidado-bg: rgba(37, 99, 235, 0.1);
   --color-status-liquidado-text: #2563eb;
+  --color-status-alerta-bg: rgba(180, 83, 9, 0.12);
+  --color-status-alerta-text: #b45309;
 }
 
 /* ===== Modo Campo (alto contraste para uso bajo el sol) ===== */
@@ -77,6 +81,8 @@
   --color-status-suspendido-text: #b91c1c;
   --color-status-liquidado-bg: rgba(30, 64, 175, 0.12);
   --color-status-liquidado-text: #1e40af;
+  --color-status-alerta-bg: rgba(146, 64, 14, 0.15);
+  --color-status-alerta-text: #78350f;
 }
 
 @theme inline {
@@ -102,6 +108,8 @@
   --color-status-suspendido-text: var(--color-status-suspendido-text);
   --color-status-liquidado-bg: var(--color-status-liquidado-bg);
   --color-status-liquidado-text: var(--color-status-liquidado-text);
+  --color-status-alerta-bg: var(--color-status-alerta-bg);
+  --color-status-alerta-text: var(--color-status-alerta-text);
 
   --font-sans: 'Inter Variable', system-ui, -apple-system, sans-serif;
   --font-mono: ui-monospace, 'SF Mono', Menlo, monospace;

@@ -4,7 +4,9 @@ import {
   calcularIVA,
   calcularDeducciones,
   calcularUtilidadNeta,
+  calcularKPIsBase,
   DeduccionConfig,
+  ItemEjecucion,
 } from '@/lib/finance';
 import { Decimal } from 'decimal.js';
 
@@ -72,5 +74,41 @@ describe('Pruebas de Dashboard Técnico-Financiero (Hito 5 - SPEC-05)', () => {
     expect(res.bruta.toNumber()).toBe(-500000);
     expect(res.neta.toNumber()).toBe(-500000);
     expect(res.margen.toNumber()).toBe(0);
+  });
+});
+
+describe('calcularKPIsBase — derivación VTP/VEF/CRA (wiring real del dashboard)', () => {
+  const items: ItemEjecucion[] = [
+    { id: '1', cantidadContratada: 100, valorUnitario: 50000 },
+    { id: '2', cantidadContratada: 200, valorUnitario: 30000 },
+    { id: '3', cantidadContratada: 50, valorUnitario: 80000 },
+  ];
+
+  it('calcula VTP, VEF y CRA sobre el ejemplo validado de FINANCIAL_FORMULAS.md §8', () => {
+    const ejecutado = { '1': 60, '2': 100, '3': 20 };
+    const { vtp, vef, cra } = calcularKPIsBase(items, ejecutado, [5200000]);
+
+    expect(vtp.toNumber()).toBe(15000000);
+    expect(vef.toNumber()).toBe(7600000);
+    expect(cra.toNumber()).toBe(5200000);
+  });
+
+  it('evita el arrastre de error de coma flotante en el VEF (0.1 + 0.2 problem)', () => {
+    const decimalItems: ItemEjecucion[] = [
+      { id: 'a', cantidadContratada: 1, valorUnitario: 1 },
+      { id: 'b', cantidadContratada: 1, valorUnitario: 1 },
+    ];
+    const { vef } = calcularKPIsBase(decimalItems, { a: 0.1, b: 0.2 }, []);
+    expect(vef.toNumber()).toBe(0.3);
+  });
+
+  it('ítems sin reportes de avance no aportan al VEF', () => {
+    const { vef } = calcularKPIsBase(items, {}, []);
+    expect(vef.toNumber()).toBe(0);
+  });
+
+  it('CRA es 0 si no hay costos registrados', () => {
+    const { cra } = calcularKPIsBase(items, {}, []);
+    expect(cra.toNumber()).toBe(0);
   });
 });

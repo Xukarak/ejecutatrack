@@ -23,7 +23,10 @@ import {
   calcularIVA,
   calcularDeducciones,
   calcularUtilidadNeta,
+  calcularKPIsBase,
+  suma,
 } from '@/lib/finance';
+import { Decimal } from 'decimal.js';
 
 export default function DashboardContratoPage() {
   const { id } = useParams() as { id: string };
@@ -82,23 +85,26 @@ export default function DashboardContratoPage() {
     loadData();
   }, [loadData]);
 
-  // Cálculos matemáticos usando finance.ts
+  // Cálculos matemáticos con precisión decimal (finance.ts — ARCHITECTURE.md §1.1)
   const financialMetrics = useMemo(() => {
-    const vtp = items.reduce((acc, curr) => acc + (curr.total_value || 0), 0);
-
-    // Calcular VEF: Cantidad Ejecutada Acumulada × Valor Unitario
+    // Cantidad ejecutada acumulada por ítem (a partir de los reportes de avance)
     const accumulatedByItem: Record<string, number> = {};
     for (const r of reports) {
       accumulatedByItem[r.item_id] = (accumulatedByItem[r.item_id] || 0) + r.quantity;
     }
 
-    const vef = items.reduce((acc, item) => {
-      const execQty = accumulatedByItem[item.id] || 0;
-      return acc + execQty * item.unit_value;
-    }, 0);
-
-    // CRA (Costo Real Acumulado)
-    const cra = costs.reduce((acc, curr) => acc + curr.value, 0);
+    const {
+      vtp: vtpDec,
+      vef: vefDec,
+      cra: craDec,
+    } = calcularKPIsBase(
+      items.map((i) => ({ id: i.id, cantidadContratada: i.quantity, valorUnitario: i.unit_value })),
+      accumulatedByItem,
+      costs.map((c) => c.value),
+    );
+    const vtp = vtpDec.toNumber();
+    const vef = vefDec.toNumber();
+    const cra = craDec.toNumber();
 
     // AIU & IVA
     const uaiuPct = taxSettings?.aiu_utilidad_pct ?? 0;
@@ -125,6 +131,7 @@ export default function DashboardContratoPage() {
       cra,
       uaiu,
       iva,
+      ivaPct, // porcentaje realmente usado en el cálculo (fuente única para mostrar en UI)
       totalDeducciones,
       utilidadBruta: utilRes.bruta.toNumber(),
       utilidadNeta: utilRes.neta.toNumber(),
@@ -133,57 +140,54 @@ export default function DashboardContratoPage() {
     };
   }, [items, reports, costs, taxSettings, deductions]);
 
-  // Totalizar costos por categoría
+  // Totalizar costos por categoría (precisión decimal)
   const costsByCategory = useMemo(() => {
-    const categories: Record<CostCategory, number> = {
-      materiales: 0,
-      mano_obra: 0,
-      equipos: 0,
-      transporte: 0,
-      seguridad_social: 0,
-      administrativos: 0,
-      otros: 0,
-    };
+    const categoryKeys: CostCategory[] = [
+      'materiales',
+      'mano_obra',
+      'equipos',
+      'transporte',
+      'seguridad_social',
+      'administrativos',
+      'otros',
+    ];
+    const totals: Record<CostCategory, Decimal> = Object.fromEntries(
+      categoryKeys.map((k) => [k, new Decimal(0)]),
+    ) as Record<CostCategory, Decimal>;
 
     for (const c of costs) {
-      if (categories[c.category] !== undefined) {
-        categories[c.category] += c.value;
-      } else {
-        categories.otros += c.value;
-      }
+      const key = totals[c.category] !== undefined ? c.category : 'otros';
+      totals[key] = totals[key].plus(c.value);
     }
 
-    return Object.entries(categories)
-      .map(([category, value]) => ({
-        category,
-        value,
-      }))
+    return categoryKeys
+      .map((category) => ({ category, value: totals[category].toNumber() }))
       .filter((c) => c.value > 0);
   }, [costs]);
 
-  // Margen Semáforo Color
+  // Margen Semáforo Color (badge con punto de color, consistente con el resto de la app)
   const semaphore = useMemo(() => {
     const m = financialMetrics.margen;
     if (m >= 10) {
       return {
         bg: 'bg-status-ejecucion-bg border-primary/30',
         text: 'text-status-ejecucion-text',
+        dot: 'bg-status-ejecucion-text',
         label: 'Saludable',
-        bullet: '🟢',
       };
     } else if (m >= 0) {
       return {
-        bg: 'bg-status-planificacion-bg border-status-planificacion-text/30',
-        text: 'text-status-planificacion-text',
+        bg: 'bg-status-alerta-bg border-status-alerta-text/30',
+        text: 'text-status-alerta-text',
+        dot: 'bg-status-alerta-text',
         label: 'Alerta',
-        bullet: '🟡',
       };
     } else {
       return {
         bg: 'bg-status-suspendido-bg border-status-suspendido-text/30',
         text: 'text-status-suspendido-text',
+        dot: 'bg-status-suspendido-text',
         label: 'Pérdida',
-        bullet: '🔴',
       };
     }
   }, [financialMetrics.margen]);
@@ -212,7 +216,7 @@ export default function DashboardContratoPage() {
 
   // Ecuaciones y configuraciones para el Donut Chart SVG
   const pieSlices = useMemo(() => {
-    const total = costsByCategory.reduce((acc, curr) => acc + curr.value, 0);
+    const total = suma(costsByCategory.map((c) => c.value)).toNumber();
     if (total === 0) return [];
 
     let accumulatedAngle = -90; // Empezar arriba
@@ -268,7 +272,7 @@ export default function DashboardContratoPage() {
       {/* Enlace para volver */}
       <Link
         href="/"
-        className="text-xs text-neutral-400 hover:text-primary mb-6 flex items-center gap-1.5 transition-colors"
+        className="text-xs text-muted hover:text-primary mb-6 flex items-center gap-1.5 transition-colors"
       >
         <svg
           xmlns="http://www.w3.org/2000/svg"
@@ -289,12 +293,10 @@ export default function DashboardContratoPage() {
 
       {/* Cabecera */}
       {contract && (
-        <div className="mb-8 border-b border-neutral-800 pb-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div className="mb-8 border-b border-border pb-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
             <h1 className="text-2xl font-bold">{contract.name}</h1>
-            <p className="text-sm text-neutral-400 mt-1">
-              Dashboard de diagnóstico técnico-financiero
-            </p>
+            <p className="text-sm text-muted mt-1">Dashboard de diagnóstico técnico-financiero</p>
           </div>
 
           {/* Semáforo Margen */}
@@ -302,7 +304,10 @@ export default function DashboardContratoPage() {
             <div
               className={`px-4 py-2 border rounded-xl flex items-center gap-2 text-xs font-semibold ${semaphore.bg} ${semaphore.text}`}
             >
-              <span>{semaphore.bullet}</span>
+              <span
+                className={`h-2 w-2 rounded-full flex-none ${semaphore.dot}`}
+                aria-hidden="true"
+              />
               <span>
                 Margen de Rentabilidad: {financialMetrics.margen.toFixed(2)}% ({semaphore.label})
               </span>
@@ -320,69 +325,63 @@ export default function DashboardContratoPage() {
       {loading ? (
         <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8 animate-pulse">
           {[1, 2, 3, 4].map((i) => (
-            <div key={i} className="h-28 bg-neutral-950/20 rounded-xl border border-neutral-850" />
+            <div key={i} className="h-28 bg-surface rounded-xl border border-border" />
           ))}
         </div>
       ) : (
         <>
           {/* Tarjetas KPI Principales */}
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-6 mb-8">
-            <div className="bg-surface border border-neutral-850 p-5 rounded-xl shadow-lg relative overflow-hidden group">
-              <span className="text-[10px] text-neutral-500 uppercase tracking-wider block font-semibold">
+            <div className="bg-surface border border-border p-5 rounded-xl shadow-lg relative overflow-hidden group">
+              <span className="text-[10px] text-subtle uppercase tracking-wider block font-semibold">
                 Presupuesto Base (VTP)
               </span>
-              <span className="text-xl font-bold text-white block mt-1.5">
+              <span className="text-xl font-bold text-foreground block mt-1.5">
                 {formatCurrency(financialMetrics.vtp)}
               </span>
-              <p className="text-[10px] text-neutral-400 mt-2">Valor acumulado de ítems pactados</p>
+              <p className="text-[10px] text-muted mt-2">Valor acumulado de ítems pactados</p>
             </div>
 
-            <div className="bg-surface border border-neutral-850 p-5 rounded-xl shadow-lg relative overflow-hidden group">
-              <span className="text-[10px] text-neutral-500 uppercase tracking-wider block font-semibold text-primary">
+            <div className="bg-surface border border-border p-5 rounded-xl shadow-lg relative overflow-hidden group">
+              <span className="text-[10px] text-subtle uppercase tracking-wider block font-semibold text-primary">
                 Valor Ejecutado Físico (VEF)
               </span>
-              <span className="text-xl font-bold text-white block mt-1.5">
+              <span className="text-xl font-bold text-foreground block mt-1.5">
                 {formatCurrency(financialMetrics.vef)}
               </span>
-              <p className="text-[10px] text-neutral-400 mt-2">
-                Avance en obra medido a valor unitario
-              </p>
+              <p className="text-[10px] text-muted mt-2">Avance en obra medido a valor unitario</p>
             </div>
 
-            <div className="bg-surface border border-neutral-850 p-5 rounded-xl shadow-lg relative overflow-hidden group">
-              <span className="text-[10px] text-neutral-500 uppercase tracking-wider block font-semibold text-status-suspendido-text">
+            <div className="bg-surface border border-border p-5 rounded-xl shadow-lg relative overflow-hidden group">
+              <span className="text-[10px] text-subtle uppercase tracking-wider block font-semibold text-status-suspendido-text">
                 Costo Real Acumulado (CRA)
               </span>
-              <span className="text-xl font-bold text-white block mt-1.5">
+              <span className="text-xl font-bold text-foreground block mt-1.5">
                 {formatCurrency(financialMetrics.cra)}
               </span>
-              <p className="text-[10px] text-neutral-400 mt-2">
-                Total de egresos registrados a la fecha
-              </p>
+              <p className="text-[10px] text-muted mt-2">Total de egresos registrados a la fecha</p>
             </div>
 
-            <div className="bg-surface border border-neutral-850 p-5 rounded-xl shadow-lg relative overflow-hidden group">
-              <span className="text-[10px] text-neutral-500 uppercase tracking-wider block font-semibold">
+            <div className="bg-surface border border-border p-5 rounded-xl shadow-lg relative overflow-hidden group">
+              <span className="text-[10px] text-subtle uppercase tracking-wider block font-semibold">
                 Utilidad Neta Estimada
               </span>
-              <span className="text-xl font-bold text-white block mt-1.5">
+              <span className="text-xl font-bold text-foreground block mt-1.5">
                 {formatCurrency(financialMetrics.utilidadNeta)}
               </span>
-              <p className="text-[10px] text-neutral-400 mt-2">
-                Bruta menos impuestos y deducciones
-              </p>
+              <p className="text-[10px] text-muted mt-2">Bruta menos impuestos y deducciones</p>
             </div>
           </div>
 
           {/* Gráficos e Impuestos */}
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 mb-8">
             {/* Gráfico 1: Comparativo de Presupuestos (Barras) */}
-            <div className="bg-surface border border-neutral-800 rounded-xl p-6 shadow-lg flex flex-col justify-between">
+            <div className="bg-surface border border-border rounded-xl p-6 shadow-lg flex flex-col justify-between">
               <div>
-                <h3 className="text-sm font-semibold text-white mb-1">
+                <h3 className="text-sm font-semibold text-foreground mb-1">
                   Comparación de Presupuesto
                 </h3>
-                <p className="text-xs text-neutral-500 mb-6">
+                <p className="text-xs text-subtle mb-6">
                   Presupuesto inicial vs Ejecutado real vs Costos
                 </p>
               </div>
@@ -391,7 +390,7 @@ export default function DashboardContratoPage() {
                 {/* VTP Bar */}
                 <div className="flex flex-col items-center gap-3 w-16">
                   <div
-                    className="w-full bg-neutral-800 hover:bg-neutral-750 rounded-t-lg transition-all duration-200 cursor-pointer relative"
+                    className="w-full bg-surface-hover hover:bg-surface-hover rounded-t-lg transition-all duration-200 cursor-pointer relative"
                     style={{
                       height: `${(financialMetrics.vtp / Math.max(financialMetrics.vtp, financialMetrics.vef, financialMetrics.cra || 1)) * 160}px`,
                       minHeight: '8px',
@@ -399,9 +398,7 @@ export default function DashboardContratoPage() {
                     onMouseEnter={() => setHoveredBar('vtp')}
                     onMouseLeave={() => setHoveredBar(null)}
                   />
-                  <span className="text-[10px] text-neutral-400 uppercase font-semibold">
-                    Base (VTP)
-                  </span>
+                  <span className="text-[10px] text-muted uppercase font-semibold">Base (VTP)</span>
                 </div>
 
                 {/* VEF Bar */}
@@ -438,15 +435,15 @@ export default function DashboardContratoPage() {
 
                 {/* Tooltip de Barras */}
                 {hoveredBar && (
-                  <div className="absolute top-0 bg-neutral-900 border border-neutral-850 p-2.5 rounded-lg text-xs z-10 select-none shadow-xl animate-fade-in text-center">
-                    <span className="text-neutral-400 block uppercase text-[9px] font-bold">
+                  <div className="absolute top-0 bg-input border border-border p-2.5 rounded-lg text-xs z-10 select-none shadow-xl animate-fade-in text-center">
+                    <span className="text-muted block uppercase text-[9px] font-bold">
                       {hoveredBar === 'vtp'
                         ? 'Presupuesto Base'
                         : hoveredBar === 'vef'
                           ? 'Valor Ejecutado'
                           : 'Costo Real Acumulado'}
                     </span>
-                    <span className="font-bold text-white block mt-0.5">
+                    <span className="font-bold text-foreground block mt-0.5">
                       {formatCurrency(
                         hoveredBar === 'vtp'
                           ? financialMetrics.vtp
@@ -461,14 +458,16 @@ export default function DashboardContratoPage() {
             </div>
 
             {/* Gráfico 2: Distribución de Costos por Categorías (Pastel/Donut) */}
-            <div className="bg-surface border border-neutral-800 rounded-xl p-6 shadow-lg flex flex-col justify-between">
+            <div className="bg-surface border border-border rounded-xl p-6 shadow-lg flex flex-col justify-between">
               <div>
-                <h3 className="text-sm font-semibold text-white mb-1">Distribución de Egresos</h3>
-                <p className="text-xs text-neutral-500 mb-4">Costos reales clasificados por tipo</p>
+                <h3 className="text-sm font-semibold text-foreground mb-1">
+                  Distribución de Egresos
+                </h3>
+                <p className="text-xs text-subtle mb-4">Costos reales clasificados por tipo</p>
               </div>
 
               {costsByCategory.length === 0 ? (
-                <div className="h-64 flex items-center justify-center text-xs text-neutral-500">
+                <div className="h-64 flex items-center justify-center text-xs text-subtle">
                   No hay egresos registrados para graficar.
                 </div>
               ) : (
@@ -501,19 +500,19 @@ export default function DashboardContratoPage() {
                     <div className="absolute inset-0 flex flex-col items-center justify-center text-center pointer-events-none select-none">
                       {hoveredSlice ? (
                         <>
-                          <span className="text-[9px] text-neutral-400 uppercase font-bold tracking-wider">
+                          <span className="text-[9px] text-muted uppercase font-bold tracking-wider">
                             {getCategoryLabel(hoveredSlice.category)}
                           </span>
-                          <span className="text-sm font-bold text-white mt-0.5">
+                          <span className="text-sm font-bold text-foreground mt-0.5">
                             {hoveredSlice.pct.toFixed(1)}%
                           </span>
                         </>
                       ) : (
                         <>
-                          <span className="text-[8px] text-neutral-500 uppercase font-bold tracking-wider">
+                          <span className="text-[8px] text-subtle uppercase font-bold tracking-wider">
                             Categorías
                           </span>
-                          <span className="text-[10px] text-neutral-400 font-semibold mt-0.5">
+                          <span className="text-[10px] text-muted font-semibold mt-0.5">
                             {costsByCategory.length} Tipos
                           </span>
                         </>
@@ -524,7 +523,7 @@ export default function DashboardContratoPage() {
                   {/* Listado lateral simple */}
                   <div className="flex flex-col gap-2">
                     {pieSlices.map((slice, index) => (
-                      <div key={index} className="flex items-center gap-2 text-xs text-neutral-400">
+                      <div key={index} className="flex items-center gap-2 text-xs text-muted">
                         <span
                           className="h-2 w-2 rounded-full flex-none"
                           style={{ backgroundColor: slice.color }}
@@ -540,44 +539,44 @@ export default function DashboardContratoPage() {
             </div>
 
             {/* Módulo 3: Impuestos y Retenciones */}
-            <div className="bg-surface border border-neutral-800 rounded-xl p-6 shadow-lg flex flex-col justify-between">
+            <div className="bg-surface border border-border rounded-xl p-6 shadow-lg flex flex-col justify-between">
               <div>
-                <h3 className="text-sm font-semibold text-white mb-1">Impuestos y Retenciones</h3>
-                <p className="text-xs text-neutral-500 mb-6">
+                <h3 className="text-sm font-semibold text-foreground mb-1">
+                  Impuestos y Retenciones
+                </h3>
+                <p className="text-xs text-subtle mb-6">
                   Detalle tributario aplicado sobre el avance
                 </p>
               </div>
 
               <div className="space-y-4 text-xs">
-                <div className="flex justify-between border-b border-neutral-850 pb-2">
-                  <span className="text-neutral-400">Utilidad AIU (Base Imponible)</span>
-                  <span className="font-semibold text-white">
+                <div className="flex justify-between border-b border-border pb-2">
+                  <span className="text-muted">Utilidad AIU (Base Imponible)</span>
+                  <span className="font-semibold text-foreground">
                     {formatCurrency(financialMetrics.uaiu)}
                   </span>
                 </div>
-                <div className="flex justify-between border-b border-neutral-850 pb-2">
-                  <span className="text-neutral-400">
-                    IVA sobre Utilidad ({taxSettings?.iva_pct ?? 19}%)
+                <div className="flex justify-between border-b border-border pb-2">
+                  <span className="text-muted">
+                    IVA sobre Utilidad ({financialMetrics.ivaPct}%)
                   </span>
-                  <span className="font-semibold text-white">
+                  <span className="font-semibold text-foreground">
                     {formatCurrency(financialMetrics.iva)}
                   </span>
                 </div>
 
                 <div className="pt-2">
-                  <span className="text-[10px] text-neutral-500 uppercase tracking-wider block font-bold mb-2">
+                  <span className="text-[10px] text-subtle uppercase tracking-wider block font-bold mb-2">
                     Deducciones Variables
                   </span>
                   {deductions.length === 0 ? (
-                    <span className="text-neutral-500 italic">
-                      No hay deducciones configuradas.
-                    </span>
+                    <span className="text-subtle italic">No hay deducciones configuradas.</span>
                   ) : (
                     <div className="space-y-2 max-h-24 overflow-y-auto pr-1">
                       {financialMetrics.deduccionesDetalle.map((d, index) => (
                         <div key={index} className="flex justify-between">
-                          <span className="text-neutral-400">{d.name}</span>
-                          <span className="font-semibold text-white">
+                          <span className="text-muted">{d.name}</span>
+                          <span className="font-semibold text-foreground">
                             {formatCurrency(d.monto.toNumber())}
                           </span>
                         </div>

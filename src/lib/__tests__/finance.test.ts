@@ -8,6 +8,7 @@ import {
   avancePonderado,
   desviacionCronograma,
   suma,
+  excedeCantidadEjecutada,
   type ItemPresupuesto,
 } from '@/lib/finance';
 
@@ -78,5 +79,25 @@ describe('finance — avance ponderado y desviación (Hito 3)', () => {
     expect(suma([0.1, 0.2]).toNumber()).toBe(0.3); // sin error de coma flotante
     expect(suma([1000000, 2500000, 300000]).toNumber()).toBe(3800000);
     expect(suma([]).toNumber()).toBe(0);
+  });
+});
+
+describe('excedeCantidadEjecutada — alerta de sobre-cobro (Hito 6)', () => {
+  it('no excede si lo cobrado + lo nuevo es menor o igual al ejecutado', () => {
+    expect(excedeCantidadEjecutada(100, [40, 30], 30)).toBe(false); // 100 vs 100
+    expect(excedeCantidadEjecutada(100, [40, 30], 20)).toBe(false); // 90 vs 100
+  });
+
+  it('excede si lo cobrado + lo nuevo supera el ejecutado', () => {
+    expect(excedeCantidadEjecutada(100, [40, 30], 31)).toBe(true); // 101 vs 100
+  });
+
+  it('funciona sin cortes previos confirmados', () => {
+    expect(excedeCantidadEjecutada(50, [], 60)).toBe(true);
+    expect(excedeCantidadEjecutada(50, [], 40)).toBe(false);
+  });
+
+  it('cantidadNueva es opcional (verificar el acumulado ya confirmado)', () => {
+    expect(excedeCantidadEjecutada(100, [60, 60])).toBe(true); // 120 vs 100, sin cantidad nueva
   });
 });

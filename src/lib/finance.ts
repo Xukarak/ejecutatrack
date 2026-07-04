@@ -201,3 +201,53 @@ export function calcularUtilidadNeta(
 
   return { bruta, neta, margen };
 }
+
+export interface ItemEjecucion {
+  id: string;
+  cantidadContratada: Decimal.Value;
+  valorUnitario: Decimal.Value;
+}
+
+export interface KPIsBase {
+  vtp: Decimal;
+  vef: Decimal;
+  cra: Decimal;
+}
+
+/**
+ * Deriva los 3 KPIs base del Dashboard Técnico-Financiero con precisión decimal
+ * (ARCHITECTURE.md §1.1 / FINANCIAL_FORMULAS.md §2,3,7):
+ * - VTP: Valor Total del Presupuesto (Σ cantidad contratada × Vu).
+ * - VEF: Valor Ejecutado Físico (Σ cantidad ejecutada acumulada × Vu).
+ * - CRA: Costo Real Acumulado (Σ egresos registrados).
+ */
+export function calcularKPIsBase(
+  items: ItemEjecucion[],
+  cantidadEjecutadaPorItem: Record<string, Decimal.Value>,
+  costos: Decimal.Value[],
+): KPIsBase {
+  const vtp = valorTotalPresupuesto(
+    items.map((i) => ({ cantidad: i.cantidadContratada, valorUnitario: i.valorUnitario })),
+  );
+  const vef = suma(
+    items.map((i) => valorTotalItem(cantidadEjecutadaPorItem[i.id] ?? 0, i.valorUnitario)),
+  );
+  const cra = suma(costos);
+  return { vtp, vef, cra };
+}
+
+/**
+ * Determina si un corte de cobro de subcontratista sobrepasa el avance físico real
+ * (PRD §9 / docs/specs/subcontractors.spec.md Historia 3): suma las cantidades ya
+ * cobradas (cortes en estado aprobado/pagado) de ese subcontratista para el ítem, más
+ * la cantidad nueva que se está registrando, y compara contra la cantidad ejecutada
+ * real acumulada (progress_reports) de dicho ítem.
+ */
+export function excedeCantidadEjecutada(
+  cantidadEjecutadaReal: Decimal.Value,
+  cantidadesConfirmadas: Decimal.Value[],
+  cantidadNueva: Decimal.Value = 0,
+): boolean {
+  const totalCobrado = suma(cantidadesConfirmadas).plus(cantidadNueva);
+  return totalCobrado.greaterThan(new Decimal(cantidadEjecutadaReal));
+}

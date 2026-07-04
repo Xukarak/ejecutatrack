@@ -111,3 +111,28 @@ export interface CostRecord {
   observations?: string | null;
   created_at?: string;
 }
+
+export interface Subcontractor {
+  id: string;
+  contract_id: string;
+  name: string;
+  document_id: string;
+  phone?: string | null;
+  specialty?: string | null;
+  created_at?: string;
+}
+
+export type PaymentCutStatus = 'pendiente' | 'aprobado' | 'pagado' | 'rechazado';
+
+export interface PaymentCut {
+  id: string;
+  subcontractor_id: string;
+  item_id: string;
+  cut_date: string;
+  quantity_claimed: number;
+  value_to_pay: number;
+  social_security_verified: boolean;
+  status: PaymentCutStatus;
+  observations?: string | null;
+  created_at?: string;
+}
