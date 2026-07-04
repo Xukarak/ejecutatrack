@@ -17,6 +17,7 @@ import {
   Wallet,
 } from 'lucide-react';
 import type { ComponentType } from 'react';
+import ThemeToggle from '@/components/layout/ThemeToggle';
 
 const navItems = [
   { label: 'Mis contratos', icon: FolderKanban, active: false, href: '#' },
@@ -44,9 +45,9 @@ const monthlyBars = [
 
 const costMix = [
   { label: 'Materiales', value: '$ 612 M', pct: '48%', color: 'bg-primary' },
-  { label: 'Mano de obra', value: '$ 268 M', pct: '21%', color: 'bg-sky-400' },
-  { label: 'Equipos', value: '$ 204 M', pct: '16%', color: 'bg-amber-300' },
-  { label: 'Otros', value: '$ 200 M', pct: '15%', color: 'bg-red-300' },
+  { label: 'Mano de obra', value: '$ 268 M', pct: '21%', color: 'bg-status-liquidado-text' },
+  { label: 'Equipos', value: '$ 204 M', pct: '16%', color: 'bg-status-alerta-text' },
+  { label: 'Otros', value: '$ 200 M', pct: '15%', color: 'bg-status-suspendido-text' },
 ];
 
 const riskRows = [
@@ -88,11 +89,11 @@ function Kpi({
 }) {
   const toneClass =
     tone === 'danger'
-      ? 'border-red-400/25 bg-red-400/10 text-red-100'
+      ? 'border-status-suspendido-text/30 bg-status-suspendido-bg text-status-suspendido-text'
       : tone === 'warning'
-        ? 'border-amber-300/25 bg-amber-300/10 text-amber-100'
+        ? 'border-status-alerta-text/30 bg-status-alerta-bg text-status-alerta-text'
         : tone === 'positive'
-          ? 'border-emerald-400/20 bg-emerald-400/10 text-emerald-200'
+          ? 'border-status-ejecucion-text/25 bg-status-ejecucion-bg text-status-ejecucion-text'
           : 'border-primary/20 bg-primary/10 text-primary';
 
   return (
@@ -120,8 +121,8 @@ function SeverityBadge({ severity }: { severity: string }) {
     <span
       className={`inline-flex rounded-full border px-2.5 py-1 text-xs font-semibold ${
         isHigh
-          ? 'border-red-400/25 bg-red-400/10 text-red-100'
-          : 'border-amber-300/25 bg-amber-300/10 text-amber-100'
+          ? 'border-status-suspendido-text/30 bg-status-suspendido-bg text-status-suspendido-text'
+          : 'border-status-alerta-text/30 bg-status-alerta-bg text-status-alerta-text'
       }`}
     >
       {severity}
@@ -191,6 +192,7 @@ export default function DashboardPreviewPage() {
             </div>
 
             <div className="flex items-center gap-2">
+              <ThemeToggle />
               <button
                 className="inline-flex h-9 items-center gap-2 rounded-lg border border-border bg-surface px-3 text-sm font-semibold text-muted hover:bg-surface-hover hover:text-foreground"
                 type="button"
@@ -221,7 +223,7 @@ export default function DashboardPreviewPage() {
                 <span className="rounded-full border border-border bg-surface px-3 py-1.5 text-xs font-semibold text-muted">
                   Corte: Junio 2026
                 </span>
-                <span className="rounded-full border border-amber-300/25 bg-amber-300/10 px-3 py-1.5 text-xs font-semibold text-amber-100">
+                <span className="rounded-full border border-status-alerta-text/30 bg-status-alerta-bg px-3 py-1.5 text-xs font-semibold text-status-alerta-text">
                   Riesgo medio
                 </span>
               </div>
@@ -257,14 +259,14 @@ export default function DashboardPreviewPage() {
               />
             </section>
 
-            <section className="rounded-lg border border-red-400/25 bg-red-400/10 p-4 text-red-100">
+            <section className="rounded-lg border border-status-suspendido-text/30 bg-status-suspendido-bg p-4 text-status-suspendido-text">
               <div className="flex items-start gap-3">
                 <AlertTriangle className="mt-0.5 h-5 w-5 flex-none" />
                 <div>
                   <p className="text-sm font-semibold">
                     La obra consume presupuesto mas rapido que avance
                   </p>
-                  <p className="mt-1 text-sm leading-6 text-red-100/80">
+                  <p className="mt-1 text-sm leading-6 text-status-suspendido-text/80">
                     El costo real va en 68,4%, mientras el avance fisico certificado es 62,1% para
                     el mismo corte. Conviene revisar transporte y equipos.
                   </p>
@@ -299,7 +301,7 @@ export default function DashboardPreviewPage() {
                           title={`Planeado ${month.planned}%`}
                         />
                         <div
-                          className="w-4 rounded-t bg-amber-300/80"
+                          className="w-4 rounded-t bg-status-alerta-text/80"
                           style={{ height: `${month.real}%` }}
                           title={`Real ${month.real}%`}
                         />
@@ -315,7 +317,7 @@ export default function DashboardPreviewPage() {
                     Presupuesto planeado
                   </span>
                   <span className="inline-flex items-center gap-2">
-                    <span className="h-2.5 w-6 rounded bg-amber-300" />
+                    <span className="h-2.5 w-6 rounded bg-status-alerta-text" />
                     Costo real
                   </span>
                 </div>
@@ -333,9 +335,9 @@ export default function DashboardPreviewPage() {
                 <div className="mt-6 overflow-hidden rounded-full border border-border bg-input">
                   <div className="flex h-4">
                     <div className="bg-primary" style={{ width: '48%' }} />
-                    <div className="bg-sky-400" style={{ width: '21%' }} />
-                    <div className="bg-amber-300" style={{ width: '16%' }} />
-                    <div className="bg-red-300" style={{ width: '15%' }} />
+                    <div className="bg-status-liquidado-text" style={{ width: '21%' }} />
+                    <div className="bg-status-alerta-text" style={{ width: '16%' }} />
+                    <div className="bg-status-suspendido-text" style={{ width: '15%' }} />
                   </div>
                 </div>
 

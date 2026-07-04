@@ -19,6 +19,7 @@ import {
   Wallet,
 } from 'lucide-react';
 import type { ComponentType } from 'react';
+import ThemeToggle from '@/components/layout/ThemeToggle';
 
 const budgetRows = [
   {
@@ -84,9 +85,9 @@ const navItems = [
 
 function StatusBadge({ status }: { status: string }) {
   const styles: Record<string, string> = {
-    Completo: 'border-emerald-400/20 bg-emerald-400/10 text-emerald-200',
-    Revisar: 'border-amber-300/25 bg-amber-300/10 text-amber-100',
-    Alerta: 'border-red-400/25 bg-red-400/10 text-red-100',
+    Completo: 'border-status-ejecucion-text/25 bg-status-ejecucion-bg text-status-ejecucion-text',
+    Revisar: 'border-status-alerta-text/30 bg-status-alerta-bg text-status-alerta-text',
+    Alerta: 'border-status-suspendido-text/30 bg-status-suspendido-bg text-status-suspendido-text',
   };
 
   return (
@@ -115,9 +116,9 @@ function Kpi({
 }) {
   const toneClass =
     tone === 'danger'
-      ? 'border-red-400/25 bg-red-400/10 text-red-100'
+      ? 'border-status-suspendido-text/30 bg-status-suspendido-bg text-status-suspendido-text'
       : tone === 'warning'
-        ? 'border-amber-300/25 bg-amber-300/10 text-amber-100'
+        ? 'border-status-alerta-text/30 bg-status-alerta-bg text-status-alerta-text'
         : 'border-primary/20 bg-primary/10 text-primary';
 
   return (
@@ -200,6 +201,7 @@ export default function PresupuestoPreviewPage() {
             </div>
 
             <div className="flex items-center gap-2">
+              <ThemeToggle />
               <button
                 className="inline-flex h-9 items-center gap-2 rounded-lg border border-border bg-surface px-3 text-sm font-semibold text-muted hover:bg-surface-hover hover:text-foreground"
                 type="button"
@@ -237,7 +239,7 @@ export default function PresupuestoPreviewPage() {
                 <span className="rounded-full border border-border bg-surface px-3 py-1.5 text-xs font-semibold text-muted">
                   Version: Inicial
                 </span>
-                <span className="rounded-full border border-emerald-400/20 bg-emerald-400/10 px-3 py-1.5 text-xs font-semibold text-emerald-200">
+                <span className="rounded-full border border-status-ejecucion-text/25 bg-status-ejecucion-bg px-3 py-1.5 text-xs font-semibold text-status-ejecucion-text">
                   64 items cargados
                 </span>
               </div>
@@ -302,12 +304,12 @@ export default function PresupuestoPreviewPage() {
               </div>
             </section>
 
-            <section className="rounded-lg border border-red-400/25 bg-red-400/10 p-4 text-red-100">
+            <section className="rounded-lg border border-status-suspendido-text/30 bg-status-suspendido-bg p-4 text-status-suspendido-text">
               <div className="flex items-start gap-3">
                 <AlertTriangle className="mt-0.5 h-5 w-5 flex-none" />
                 <div>
                   <p className="text-sm font-semibold">Compactacion excede la referencia</p>
-                  <p className="mt-1 text-sm leading-6 text-red-100/80">
+                  <p className="mt-1 text-sm leading-6 text-status-suspendido-text/80">
                     El item 3.2.4 tiene un valor unitario 18% mayor al promedio historico del
                     contrato.
                   </p>
