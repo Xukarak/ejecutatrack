@@ -136,3 +136,18 @@ export interface PaymentCut {
   observations?: string | null;
   created_at?: string;
 }
+
+export type TaskStatus = 'pendiente' | 'en_progreso' | 'bloqueada' | 'cerrada';
+
+export interface Task {
+  id: string;
+  contract_id: string;
+  title: string;
+  description?: string | null;
+  assignee_id?: string | null;
+  due_date?: string | null;
+  status: TaskStatus;
+  created_by?: string | null;
+  created_at?: string;
+  updated_at?: string;
+}

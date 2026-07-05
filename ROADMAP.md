@@ -130,6 +130,55 @@ El desarrollo de EjecutaTrack se estructurará de forma incremental a través de
 
 ---
 
+## Hito 8: Automatización de Programación y Presupuesto (v0.8.0)
+
+- **Objetivo:** Reducir la carga manual de datos en Programación y Presupuesto, dos de los módulos
+  con mayor volumen de digitación.
+- **Estado:** Completado.
+- **Alcance:**
+  - Avance físico real mensualizado: la pestaña "Avance real" ahora agrupa la ejecución en los
+    mismos períodos mensuales que ya usa "Planeado" (`generateMonthlyPeriods`, extraída a
+    `src/lib/periods.ts`), agregando una tabla de solo lectura "Ejecución mensual por ítem".
+  - Carga masiva de presupuesto desde Excel: plantilla `.xlsx` descargable, subida y parseo 100% en
+    el navegador (`xlsx`/SheetJS vía `import()` dinámico, igual patrón que el PDF del Hito 7),
+    validación por fila (`validateImportRows`) e importación parcial (solo las filas válidas, con
+    resumen de las omitidas). Nueva función `createItems` (alta en lote).
+- **Hito de cierre:** lint, 102 pruebas y build en verde; `xlsx` confirmado en un chunk aparte
+  (~474 KB) fuera del bundle inicial de Presupuesto. ✅ Verificado en vivo contra Supabase real: la
+  tabla "Ejecución mensual por ítem" coincide con los datos reales de avance, y la importación de
+  Excel (plantilla, subida, vista previa con 1 fila válida + 1 con error, importación parcial)
+  creó el ítem correctamente y actualizó el VTP.
+- **Nota de seguridad:** la versión de `xlsx` publicada en el registro de npm tiene 2 vulnerabilidades
+  sin parche (Prototype Pollution y ReDoS) explotables justo al parsear un archivo subido. Se instaló
+  en su lugar la build corregida distribuida por SheetJS en `cdn.sheetjs.com` (canal oficial desde
+  que dejaron de publicar los parches en npm), confirmado con el usuario antes de instalar.
+
+---
+
+## Hito 9: Tablero de Tareas / Gestión de Actividades (v0.9.0)
+
+- **Objetivo:** Coordinar pendientes administrativos/operativos (no financieros) entre los
+  miembros de cada contrato, con visibilidad cruzada entre todos los proyectos. Alcance nuevo, no
+  contemplado en `PRODUCT_REQUIREMENTS.md`/`DESIGN_SYSTEM.md` originales.
+- **Estado:** Completado.
+- **Alcance:**
+  - Tabla `tasks` nueva (migración incremental `supabase/migrations/20260705000000_add_tasks.sql`),
+    RLS `is_contract_member` (CRUD completo para cualquier miembro del contrato).
+  - Tareas libres por contrato: título, descripción, responsable (miembro del contrato), fecha
+    límite opcional. 4 estados: Pendiente / En Progreso / Bloqueada / Cerrada, sin drag-and-drop
+    (cambio de estado vía selector explícito).
+  - Sección nueva "Tablero de tareas" en la pantalla inicial (`/`), debajo del listado de
+    contratos — vista cruzada entre todos los proyectos del usuario.
+  - Filtros por proyecto, mes o semana (lunes-domingo; mes y semana mutuamente excluyentes,
+    proyecto combinable con cualquiera de los dos), lógica pura en `src/lib/taskFilters.ts`.
+  - Responsive: 4 columnas en desktop, tabs horizontales en móvil.
+- **Hito de cierre:** lint, 119 pruebas y build en verde. ✅ Verificado en vivo contra Supabase real
+  (migración `tasks` ya aplicada): creación de tarea, selector de responsable poblado desde los
+  miembros del contrato, cambio de estado, edición (proyecto bloqueado a reasignación), eliminación,
+  y el layout responsive (4 columnas en desktop, tabs por estado en móvil) — sin errores de consola.
+
+---
+
 ## Lanzamiento Oficial (v1.0.0)
 
 - **Objetivo:** Despliegue estable y oficial para uso de clientes en producción.

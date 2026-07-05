@@ -57,3 +57,16 @@ export async function getCurrentProfile(client: SupabaseClient): Promise<Profile
 
   return data as Profile;
 }
+
+/**
+ * Perfiles por id en lote (ej. para resolver nombres de responsables de tareas — Hito 9).
+ * `profiles_select` permite a cualquier autenticado leer cualquier perfil (ver migración init).
+ */
+export async function getProfilesByIds(ids: string[], client: SupabaseClient): Promise<Profile[]> {
+  if (ids.length === 0) return [];
+
+  const { data, error } = await client.from('profiles').select('*').in('id', ids);
+
+  if (error) throw new Error(error.message);
+  return data as Profile[];
+}

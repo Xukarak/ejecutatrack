@@ -8,6 +8,7 @@ import { getProgressReports } from '@/services/progress';
 import { getScheduleEntries } from '@/services/schedule';
 import { avancePonderado, suma } from '@/lib/finance';
 import { Badge, Chip, Kpi, PageIntro, type BadgeTone } from '@/components/ui/primitives';
+import TaskBoard from '@/components/tasks/TaskBoard';
 import type { Contract } from '@/types/schema';
 
 function formatCurrency(value: number) {
@@ -237,6 +238,8 @@ export default async function DashboardPage() {
           })}
         </section>
       )}
+
+      <TaskBoard contracts={contracts.map((c) => ({ id: c.id, name: c.name }))} />
     </div>
   );
 }

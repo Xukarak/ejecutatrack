@@ -4,6 +4,75 @@ Todos los cambios notables en este proyecto serán documentados en este archivo.
 
 ---
 
+## [v0.9.0] - 2026-07-05 — Cierre Hito 9: Tablero de Tareas
+
+### Añadido
+
+- **Tabla `tasks`** (`supabase/migrations/20260705000000_add_tasks.sql`, migración incremental):
+  título, descripción, responsable (`profiles`), fecha límite, estado (`pendiente`/`en_progreso`/
+  `bloqueada`/`cerrada`), RLS `is_contract_member` (mismo patrón que ítems/costos/subcontratistas).
+- **Tablero de tareas** en la pantalla inicial (`/`, debajo del listado de contratos):
+  `TaskBoard`/`TaskColumn`/`TaskCard`/`TaskFormModal` (`src/components/tasks/`). 4 columnas, cambio
+  de estado con selector explícito (sin drag-and-drop), filtros por proyecto/mes/semana
+  (mes y semana mutuamente excluyentes; proyecto combinable), responsive (tabs en móvil).
+- `src/services/tasks.ts`: `getTasks` (cross-contrato, análogo a `getContracts`, RLS filtra),
+  `getTasksByContract`, `createTask` (fuerza `status: 'pendiente'` y `created_by`), `updateTask`,
+  `updateTaskStatus`, `deleteTask`.
+- `src/lib/taskFilters.ts`: filtrado puro por proyecto/mes/semana (semana lunes-domingo).
+- `getProfilesByIds` en `src/services/auth.ts` (resuelve nombres de responsables en lote).
+- **Permisos:** cualquier miembro del contrato puede crear/editar/mover/eliminar cualquier tarea de
+  ese contrato (tablero de coordinación interna, no financiero — sin gating de rol adicional).
+
+### Pruebas y QA
+
+- Nuevas pruebas de `services/tasks` (CRUD, estado forzado a `pendiente`, `created_by`) y
+  `lib/taskFilters` (semana lunes-domingo, filtros combinables, derivación de meses/semanas). 119
+  pruebas en verde. Lint, formato y build de producción en verde.
+- **Verificado en vivo** contra Supabase real (migración aplicada): alta de tarea, selector de
+  responsable poblado desde los miembros del contrato elegido, cambio de estado, edición (con el
+  proyecto bloqueado a reasignación), eliminación, y el layout responsive (4 columnas en desktop,
+  tabs por estado en móvil) — sin errores de consola.
+
+---
+
+## [v0.8.0] - 2026-07-05 — Cierre Hito 8: Automatización de Programación y Presupuesto
+
+### Añadido
+
+- **Avance físico mensualizado** (`AvanceTab.tsx`): nueva tabla de solo lectura "Ejecución mensual
+  por ítem" con las mismas columnas de mes que la pestaña "Planeado", más fila de totales.
+- `src/lib/periods.ts`: `generateMonthlyPeriods()` (extraída desde `programacion/page.tsx`, sin
+  cambio de comportamiento) y nueva `agruparCantidadPorMes()`.
+- **Carga masiva de presupuesto desde Excel** (`ImportarPresupuestoModal.tsx`, en la pestaña
+  Presupuesto): botón "Descargar plantilla" (genera un `.xlsx` con columnas y hoja de unidades
+  válidas) y "Importar desde Excel" (parseo + vista previa con filas válidas/inválidas + importación
+  parcial de las válidas).
+- `src/lib/importValidation.ts` (`validateImportRows`) y `createItems()` (alta en lote) en
+  `src/services/items.ts`.
+- Dependencia `xlsx` (SheetJS), cargada con `import()` dinámico — queda en un chunk aparte, no infla
+  el bundle inicial de Presupuesto (~474 KB, verificado en `next build`).
+
+### Seguridad
+
+- La versión de `xlsx` del registro de npm tiene 2 vulnerabilidades sin parche explotables al
+  parsear un archivo subido por el usuario (Prototype Pollution, ReDoS). Se instaló en su lugar la
+  build corregida que SheetJS distribuye desde `cdn.sheetjs.com` (su canal oficial desde que
+  dejaron de publicar los parches de seguridad en el registro de npm), confirmado con el usuario
+  antes de instalar.
+
+### Pruebas y QA
+
+- Nuevas pruebas de `periods.ts` (generación de meses, agrupación por mes, límites y casos fuera de
+  rango), `importValidation.ts` (fila válida, cada error, mezcla, array vacío) y `createItems`
+  (inserción en lote, array vacío). 102 pruebas en verde.
+- Lint, formato y build de producción en verde.
+- **Verificado en vivo** contra Supabase real: la tabla "Ejecución mensual por ítem" coincide con
+  los datos reales de avance; la importación de Excel (plantilla descargada, archivo con 1 fila
+  válida + 1 con error) mostró la vista previa correcta y creó únicamente el ítem válido,
+  actualizando el VTP — sin errores de consola.
+
+---
+
 ## [v0.7.0] - 2026-07-04 — Cierre Hito 7: Reportes y Estabilización
 
 ### Añadido
