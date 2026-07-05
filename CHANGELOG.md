@@ -36,6 +36,19 @@ Todos los cambios notables en este proyecto serán documentados en este archivo.
 - Verificado en vivo: navegación desde App Shell, KPIs coincidentes con Dashboard, responsive desktop
   y móvil sin overflow global, descarga manual del PDF y apertura correcta del archivo.
 - Validaciones de cierre: lint, pruebas y build en verde.
+- **Playwright instalado** (`@playwright/test`, `playwright.config.ts`) con los 2 flujos E2E de
+  `TEST_STRATEGY.md` §1-D: `e2e/project-onboarding.spec.ts` (registro, contrato, 3 ítems de
+  presupuesto cuadrados contra el valor inicial) y `e2e/technical-financial-record.spec.ts`
+  (avance físico + costo real + Utilidad Neta consistente en el Dashboard). Nuevos scripts
+  `test:e2e`, `test:e2e:ui` y `test:coverage` (con `@vitest/coverage-v8`) que exigía
+  `TEST_STRATEGY.md` §3 y no existían.
+- Excluidas las salidas generadas de Playwright (`playwright-report/`, `test-results/`) de
+  ESLint y de la suite de Vitest (colisionaban por la extensión `.spec.ts` compartida).
+- Job `e2e` nuevo en `.github/workflows/ci.yml` (aditivo, no modifica el job `quality`).
+  **Pendiente:** los flujos E2E corren contra el proyecto de Supabase de desarrollo y hoy
+  fallan por `email rate limit exceeded` al registrar usuarios de prueba — requiere
+  desactivar "Confirm email" (o subir el límite de envío) en ese proyecto de Supabase antes
+  de que el job quede en verde; se dejó con `continue-on-error: true` mientras tanto.
 
 ---
 

@@ -111,14 +111,22 @@ El desarrollo de EjecutaTrack se estructurará de forma incremental a través de
 ## Hito 7: Reportes y Estabilización (v0.7.0)
 
 - **Objetivo:** Permitir la descarga de reportes y estabilizar la suite de pruebas.
-- **Estado:** Completado.
+- **Estado:** Completado (E2E implementado, pendiente de validar en verde — ver nota).
 - **Alcance:**
   - Exportación del estado técnico-financiero del contrato a PDF desde el navegador.
   - Vista previa con KPIs, presupuesto, avance físico, costos, cortes de subcontratistas e impuestos/deducciones.
   - Reutilización de métricas compartidas con Dashboard para evitar divergencias de precisión.
   - Estabilización de assets públicos del PDF (fuentes fuera del proxy de autenticación).
   - Pruebas de integración/unitarias para agregación de reportes y métricas compartidas.
-- **Hito de cierre:** Reporte PDF descargado y abierto correctamente en QA funcional; navegación, responsive, lint, tests y build en verde.
+  - Playwright instalado; los 2 flujos E2E de `TEST_STRATEGY.md` §1-D implementados
+    (`e2e/project-onboarding.spec.ts`, `e2e/technical-financial-record.spec.ts`) e
+    integrados como job aparte (`e2e`) en `.github/workflows/ci.yml`.
+- **Hito de cierre:** Reporte PDF descargado y abierto correctamente en QA funcional; navegación, responsive, lint, tests unitarios/integración y build en verde.
+- **Nota (E2E):** los 2 flujos E2E corren contra el proyecto de Supabase de desarrollo y
+  hoy están bloqueados por el límite de envío de emails de confirmación de esa cuenta
+  (`email rate limit exceeded` al registrar usuarios de prueba). El job `e2e` del CI se
+  dejó con `continue-on-error: true` hasta desactivar "Confirm email" (o subir el límite)
+  en Authentication → Providers → Email del proyecto de Supabase usado para pruebas.
 
 ---
 
