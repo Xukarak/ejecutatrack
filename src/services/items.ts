@@ -33,6 +33,23 @@ export async function createItem(
   return data as ContractItem;
 }
 
+/** Alta masiva (Hito 8 — importación desde Excel): un solo insert con todas las filas válidas. */
+export async function createItems(
+  contractId: string,
+  items: Omit<ContractItem, 'id' | 'contract_id' | 'created_at' | 'updated_at'>[],
+  client: SupabaseClient,
+): Promise<ContractItem[]> {
+  if (items.length === 0) return [];
+
+  const { data, error } = await client
+    .from('contract_items')
+    .insert(items.map((item) => ({ ...item, contract_id: contractId })))
+    .select();
+
+  if (error) throw new Error(error.message);
+  return data as ContractItem[];
+}
+
 export async function updateItem(
   contractId: string,
   itemId: string,

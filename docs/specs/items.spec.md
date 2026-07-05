@@ -46,6 +46,27 @@ Este documento define la especificación para el módulo de gestión del presupu
 - **When** hace clic en "Eliminar" sobre un ítem y confirma la acción en pantalla,
 - **Entonces** el sistema elimina el ítem de `contract_items` y recalcula los pesos porcentuales de los ítems restantes para mantener la suma del 100% de peso con tolerancia de `±0.01%`.
 
+### Historia 4: Carga Masiva de Ítems desde Excel (Hito 8)
+
+- **Dado** que un `director` o `residente` está en la pestaña "Presupuesto" de un contrato,
+- **Cuando** hace clic en "Descargar plantilla", el sistema genera y descarga un archivo `.xlsx` con
+  las columnas exactas (`Capitulo, Codigo, Descripcion, Unidad, Cantidad, Valor Unitario`) y una fila
+  de ejemplo.
+- **Cuando** el usuario sube un archivo `.xlsx` completado usando el botón "Importar desde Excel", el
+  sistema parsea el archivo en el navegador, valida cada fila con las mismas reglas del alta manual
+  (texto no vacío en capítulo/código/descripción, unidad dentro del conjunto válido, `quantity > 0`,
+  `unit_value > 0`) y muestra una vista previa tabular señalando qué filas son válidas y cuáles
+  tienen error (y por qué).
+- **Entonces** el usuario puede confirmar la importación de únicamente las filas válidas; las filas
+  inválidas se omiten y se listan en un resumen post-importación ("N ítems importados, M omitidos
+  por errores").
+- **Y** todo el procesamiento (lectura del `.xlsx`, validación, escritura en Supabase) ocurre sin una
+  API route intermedia, igual que el patrón de exportación de PDF del Hito 7 — generación/lectura
+  100% en el navegador.
+- **Dado** que un `interventor` o `contratista` visualiza el presupuesto,
+- **Entonces** el sistema oculta los botones "Descargar plantilla" e "Importar desde Excel" (mismas
+  reglas de permisos que el alta manual).
+
 ---
 
 ## 3. Especificaciones de Interfaz y Comportamiento (UI/UX)
@@ -73,6 +94,14 @@ Este documento define la especificación para el módulo de gestión del presupu
 - **Aislamiento RLS:**
   - Lectura: Permitido a cualquier miembro del contrato (`public.is_contract_member(contract_id)`).
   - Escritura (Insert/Update/Delete): Permitido únicamente a directores y residentes autorizados.
+- **Carga masiva (Hito 8):**
+  - Librería `xlsx` (SheetJS), cargada con `import()` dinámico para no inflar el bundle inicial de
+    la página (mismo patrón que `@react-pdf/renderer` en el módulo de Reportes).
+  - Función pura `validateImportRows(rows)` (`src/lib/importValidation.ts`) — mismas reglas que la
+    Historia 2, reutilizable y testeable sin generar un archivo Excel real.
+  - Servicio `createItems(contractId, items[], client)` (`src/services/items.ts`) — inserción en
+    lote (`.insert(array)`), función nueva y separada de `createItem` para no alterar su firma ni
+    sus pruebas existentes.
 
 ---
 
@@ -81,3 +110,5 @@ Este documento define la especificación para el módulo de gestión del presupu
 1. **Precisión Financiera:** Los cálculos monetarios y de porcentajes coinciden al céntimo con las fórmulas definidas en `FINANCIAL_FORMULAS.md`.
 2. **Validación de Roles:** Se verifica en el servidor y la base de datos que los interventores y contratistas no puedan alterar el presupuesto.
 3. **Calidad de Código:** Pasa ESLint, Prettier y Vitest de forma exitosa.
+4. **Importación parcial (Hito 8):** el sistema nunca inserta una fila inválida; la importación es
+   parcial (se importan las filas válidas y se informan las omitidas), no todo-o-nada por archivo.

@@ -11,16 +11,10 @@ import { getItems } from '@/services/items';
 import { getScheduleEntries, saveScheduleEntries } from '@/services/schedule';
 import { getCurrentUser } from '@/services/auth';
 import { curvaAcumulada, type CurvaEntrada } from '@/lib/finance';
+import { generateMonthlyPeriods } from '@/lib/periods';
 import { Contract, ContractItem, ScheduleEntry } from '@/types/schema';
 import AvanceTab from '@/components/programacion/AvanceTab';
 import ComparacionTab from '@/components/programacion/ComparacionTab';
-
-interface PeriodMonth {
-  yearMonth: string; // Ej: '2026-06'
-  start: string; // Ej: '2026-06-01'
-  end: string; // Ej: '2026-06-30'
-  label: string; // Ej: 'Jun 2026'
-}
 
 export default function ProgramacionContratoPage() {
   const { id } = useParams() as { id: string };
@@ -53,56 +47,10 @@ export default function ProgramacionContratoPage() {
   } | null>(null);
 
   // 1. Generar la lista de periodos mensuales en base a start_date y end_date del contrato
-  const monthsInterval = useMemo<PeriodMonth[]>(() => {
-    if (!contract?.start_date || !contract?.end_date) return [];
-
-    const start = new Date(contract.start_date + 'T00:00:00');
-    const end = new Date(contract.end_date + 'T00:00:00');
-    const list: PeriodMonth[] = [];
-
-    const current = new Date(start.getFullYear(), start.getMonth(), 1);
-    const targetEnd = new Date(end.getFullYear(), end.getMonth(), 1);
-
-    const monthNames = [
-      'Ene',
-      'Feb',
-      'Mar',
-      'Abr',
-      'May',
-      'Jun',
-      'Jul',
-      'Ago',
-      'Sep',
-      'Oct',
-      'Nov',
-      'Dic',
-    ];
-
-    while (current <= targetEnd) {
-      const y = current.getFullYear();
-      const m = current.getMonth();
-
-      // Formatear yearMonth
-      const yearMonthStr = `${y}-${String(m + 1).padStart(2, '0')}`;
-
-      // Obtener último día del mes
-      const lastDay = new Date(y, m + 1, 0).getDate();
-      const startStr = `${y}-${String(m + 1).padStart(2, '0')}-01`;
-      const endStr = `${y}-${String(m + 1).padStart(2, '0')}-${String(lastDay).padStart(2, '0')}`;
-
-      list.push({
-        yearMonth: yearMonthStr,
-        start: startStr,
-        end: endStr,
-        label: `${monthNames[m]} ${y}`,
-      });
-
-      // Mover al siguiente mes
-      current.setMonth(current.getMonth() + 1);
-    }
-
-    return list;
-  }, [contract]);
+  const monthsInterval = useMemo(
+    () => (contract ? generateMonthlyPeriods(contract.start_date, contract.end_date) : []),
+    [contract],
+  );
 
   const loadData = useCallback(async () => {
     try {
@@ -331,7 +279,7 @@ export default function ProgramacionContratoPage() {
         </button>
       </div>
 
-      {section === 'avance' && <AvanceTab contractId={id} />}
+      {section === 'avance' && <AvanceTab contractId={id} monthsInterval={monthsInterval} />}
       {section === 'comparacion' && <ComparacionTab contractId={id} />}
 
       {section === 'planeado' && (

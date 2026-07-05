@@ -7,11 +7,18 @@ import { getItems } from '@/services/items';
 import { getProgressReports, createProgressReport } from '@/services/progress';
 import { getCurrentUser } from '@/services/auth';
 import { avancePorcentaje, avancePonderado } from '@/lib/finance';
+import { agruparCantidadPorMes, type PeriodMonth } from '@/lib/periods';
 import { ContractItem, ProgressReport } from '@/types/schema';
 
 const todayISO = () => new Date().toISOString().slice(0, 10);
 
-export default function AvanceTab({ contractId }: { contractId: string }) {
+export default function AvanceTab({
+  contractId,
+  monthsInterval,
+}: {
+  contractId: string;
+  monthsInterval: PeriodMonth[];
+}) {
   const supabase = useSupabaseBrowser();
 
   const [items, setItems] = useState<ContractItem[]>([]);
@@ -61,6 +68,12 @@ export default function AvanceTab({ contractId }: { contractId: string }) {
     }
     return map;
   }, [reports]);
+
+  // Ejecución mensual por ítem (Hito 8) — mismos meses que la pestaña "Planeado"
+  const porMesByItem = useMemo(
+    () => agruparCantidadPorMes(reports, monthsInterval),
+    [reports, monthsInterval],
+  );
 
   // Avance físico general ponderado
   const avanceGeneral = avancePonderado(
@@ -248,6 +261,74 @@ export default function AvanceTab({ contractId }: { contractId: string }) {
                   );
                 })}
               </tbody>
+            </table>
+          </div>
+        )}
+      </div>
+
+      {/* Ejecución mensual por ítem (Hito 8) — mismos meses que la pestaña "Planeado" */}
+      <div className="rounded-xl border border-border bg-surface p-6 shadow-lg">
+        <h2 className="mb-6 border-b border-border pb-3 text-base font-semibold">
+          Ejecución mensual por ítem
+        </h2>
+        {monthsInterval.length === 0 ? (
+          <div className="py-8 text-center text-sm text-subtle">
+            Aún no hay períodos definidos (revisa las fechas de inicio/fin del contrato).
+          </div>
+        ) : items.length === 0 ? (
+          <div className="py-8 text-center text-sm text-subtle">
+            Primero registra ítems en el presupuesto del contrato.
+          </div>
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="w-full min-w-[700px] text-left text-sm text-muted">
+              <thead className="border-b border-border bg-surface-hover text-xs font-semibold uppercase tracking-wider">
+                <tr>
+                  <th className="px-4 py-3">Código</th>
+                  <th className="px-4 py-3">Descripción</th>
+                  {monthsInterval.map((period) => (
+                    <th key={period.yearMonth} className="whitespace-nowrap px-4 py-3 text-center">
+                      {period.label}
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-border">
+                {items.map((item) => (
+                  <tr key={item.id} className="transition-colors hover:bg-surface-hover">
+                    <td className="px-4 py-3 font-semibold text-foreground">{item.code}</td>
+                    <td className="max-w-xs truncate px-4 py-3" title={item.description}>
+                      {item.description}
+                    </td>
+                    {monthsInterval.map((period) => {
+                      const qty = porMesByItem[item.id]?.[period.yearMonth];
+                      return (
+                        <td key={period.yearMonth} className="px-4 py-3 text-center">
+                          {qty ? qty.toLocaleString('es-CO') : '—'}
+                        </td>
+                      );
+                    })}
+                  </tr>
+                ))}
+              </tbody>
+              <tfoot className="border-t border-border bg-surface-hover font-semibold text-foreground">
+                <tr>
+                  <td className="px-4 py-3" colSpan={2}>
+                    Total mes
+                  </td>
+                  {monthsInterval.map((period) => {
+                    const total = items.reduce(
+                      (acc, item) => acc + (porMesByItem[item.id]?.[period.yearMonth] || 0),
+                      0,
+                    );
+                    return (
+                      <td key={period.yearMonth} className="px-4 py-3 text-center">
+                        {total ? total.toLocaleString('es-CO') : '—'}
+                      </td>
+                    );
+                  })}
+                </tr>
+              </tfoot>
             </table>
           </div>
         )}

@@ -40,6 +40,14 @@ Este documento define la especificación para el módulo de programación de obr
 - **Dado** que un `interventor` o `contratista` visualiza la grilla de programación,
 - **Entonces** las casillas de texto para ingresar cantidades están deshabilitadas (`readonly`) y el botón de guardar está oculto, permitiendo únicamente auditar la Curva S y las cantidades distribuidas sin modificarlas.
 
+### Historia 4: Avance Real Mensualizado (Hito 8)
+
+- **Dado** que un usuario miembro del contrato ingresa a la pestaña "Avance real",
+- **Cuando** el sistema carga los reportes de avance físico (`progress_reports`),
+- **Entonces** los agrupa según los mismos períodos mensuales que ya usa la pestaña "Planeado" (generados por `generateMonthlyPeriods` desde `contract.start_date`/`end_date`) y muestra, para cada ítem, la cantidad ejecutada por mes además del acumulado histórico total ya existente.
+- **Y** el usuario puede identificar en qué mes se ejecutó cada cantidad reportada, sin perder la vista acumulada total que ya existía.
+- **Y** un reporte cuya fecha caiga fuera del rango de meses del contrato no aparece en ninguna columna mensual, pero sigue sumando al acumulado histórico total (no se pierde información).
+
 ---
 
 ## 3. Especificaciones de Interfaz y Comportamiento (UI/UX)
@@ -65,6 +73,13 @@ Este documento define la especificación para el módulo de programación de obr
   - Escritura: Restringido a directores y residentes de obra.
 - **Fórmula de la Curva S Planeada:**
   - Corresponde a la fórmula detallada en `FINANCIAL_FORMULAS.md` §4.
+- **Generación de meses (Hito 8):** `generateMonthlyPeriods(startDate, endDate)` (`src/lib/periods.ts`)
+  reemplaza la lógica que antes vivía inline en la página de Programación — sin cambio de
+  comportamiento, solo extracción para reutilizarla también en el avance real.
+- **Agrupación de avance por mes (Hito 8):** `agruparCantidadPorMes(reports, months)`
+  (`src/lib/periods.ts`) agrupa `progress_reports` por el `PeriodMonth` en el que cae su
+  `report_date` (comparación de strings ISO `'YYYY-MM-DD'`, igual criterio que ya usa
+  `ComparacionTab.tsx` para "programado a la fecha").
 
 ---
 
@@ -73,3 +88,11 @@ Este documento define la especificación para el módulo de programación de obr
 1. **Precisión Matemática:** El cálculo acumulado del avance programado coincide exactamente con las fórmulas definidas.
 2. **Validación de Límites:** El sistema emite alertas preventivas si el usuario intenta programar más de la cantidad contractual de un ítem.
 3. **Calidad:** Pasa ESLint, Prettier y Vitest.
+4. **Avance mensualizado (Hito 8):** el agrupamiento mensual del avance real usa exactamente los
+   mismos límites de mes (`period_start`/`period_end` de cada `PeriodMonth`) que la programación
+   planeada, garantizando que ambas grillas sean comparables columna a columna.
+
+### Mejoras futuras (fuera de alcance)
+
+- Curva "Real" superpuesta a la Curva S planeada en la pestaña "Comparación", reutilizando
+  `curvaAcumulada` con los reportes de avance agrupados por mes en vez de `schedule_entries`.

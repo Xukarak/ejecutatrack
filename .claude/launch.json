@@ -12,6 +12,12 @@
       "runtimeExecutable": "npm",
       "runtimeArgs": ["run", "dev", "--", "-p", "3011"],
       "port": 3011
+    },
+    {
+      "name": "start-preview",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["run", "start", "--", "-p", "3021"],
+      "port": 3021
     }
   ]
 }

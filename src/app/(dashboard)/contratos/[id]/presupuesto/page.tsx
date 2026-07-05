@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState, useCallback } from 'react';
 import { useParams } from 'next/navigation';
-import { ArrowLeft, ListChecks, TriangleAlert, Wallet } from 'lucide-react';
+import { ArrowLeft, ListChecks, TriangleAlert, Upload, Wallet } from 'lucide-react';
 import { Chip, Kpi, PageIntro } from '@/components/ui/primitives';
 import Link from 'next/link';
 
@@ -12,6 +12,7 @@ import { getItems, createItem, updateItem, deleteItem } from '@/services/items';
 import { getCurrentUser } from '@/services/auth';
 import { valorTotalItem, valorTotalPresupuesto, pesoPorcentual } from '@/lib/finance';
 import { Contract, ContractItem } from '@/types/schema';
+import ImportarPresupuestoModal from '@/components/presupuesto/ImportarPresupuestoModal';
 
 export default function PresupuestoContratoPage() {
   const { id } = useParams() as { id: string };
@@ -27,6 +28,7 @@ export default function PresupuestoContratoPage() {
 
   // Estados de Modal Form
   const [showModal, setShowModal] = useState(false);
+  const [showImportModal, setShowImportModal] = useState(false);
   const [editingItem, setEditingItem] = useState<ContractItem | null>(null);
   const [chapter, setChapter] = useState('');
   const [itemCode, setItemCode] = useState('');
@@ -293,12 +295,21 @@ export default function PresupuestoContratoPage() {
         <div className="flex items-center justify-between border-b border-border pb-4 mb-6">
           <h2 className="text-base font-semibold">Ítems de Presupuesto contractual</h2>
           {canEdit && (
-            <button
-              onClick={handleOpenCreateModal}
-              className="bg-primary text-primary-foreground hover:bg-primary-hover font-semibold px-4 py-2 rounded-lg flex items-center gap-1.5 transition-all text-sm cursor-pointer shadow-md"
-            >
-              + Nuevo Ítem
-            </button>
+            <div className="flex gap-2">
+              <button
+                onClick={() => setShowImportModal(true)}
+                className="flex items-center gap-1.5 rounded-lg border border-border bg-input px-4 py-2 text-sm font-semibold text-muted transition-all hover:bg-surface-hover hover:text-foreground"
+              >
+                <Upload className="h-3.5 w-3.5" aria-hidden="true" />
+                Importar desde Excel
+              </button>
+              <button
+                onClick={handleOpenCreateModal}
+                className="bg-primary text-primary-foreground hover:bg-primary-hover font-semibold px-4 py-2 rounded-lg flex items-center gap-1.5 transition-all text-sm cursor-pointer shadow-md"
+              >
+                + Nuevo Ítem
+              </button>
+            </div>
           )}
         </div>
 
@@ -551,6 +562,14 @@ export default function PresupuestoContratoPage() {
             </form>
           </div>
         </div>
+      )}
+
+      {showImportModal && (
+        <ImportarPresupuestoModal
+          contractId={id}
+          onClose={() => setShowImportModal(false)}
+          onImported={loadData}
+        />
       )}
     </div>
   );
