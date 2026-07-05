@@ -18,17 +18,9 @@ import {
   TaxSettings,
   ContractDeduction,
   ProgressReport,
-  CostCategory,
 } from '@/types/schema';
-import {
-  calcularUAIU,
-  calcularIVA,
-  calcularDeducciones,
-  calcularUtilidadNeta,
-  calcularKPIsBase,
-  suma,
-} from '@/lib/finance';
-import { Decimal } from 'decimal.js';
+import { suma } from '@/lib/finance';
+import { computeContractMetrics, computeCostsByCategory } from '@/lib/reportMetrics';
 
 export default function DashboardContratoPage() {
   const { id } = useParams() as { id: string };
@@ -87,85 +79,15 @@ export default function DashboardContratoPage() {
     loadData();
   }, [loadData]);
 
-  // Cálculos matemáticos con precisión decimal (finance.ts — ARCHITECTURE.md §1.1)
-  const financialMetrics = useMemo(() => {
-    // Cantidad ejecutada acumulada por ítem (a partir de los reportes de avance)
-    const accumulatedByItem: Record<string, number> = {};
-    for (const r of reports) {
-      accumulatedByItem[r.item_id] = (accumulatedByItem[r.item_id] || 0) + r.quantity;
-    }
-
-    const {
-      vtp: vtpDec,
-      vef: vefDec,
-      cra: craDec,
-    } = calcularKPIsBase(
-      items.map((i) => ({ id: i.id, cantidadContratada: i.quantity, valorUnitario: i.unit_value })),
-      accumulatedByItem,
-      costs.map((c) => c.value),
-    );
-    const vtp = vtpDec.toNumber();
-    const vef = vefDec.toNumber();
-    const cra = craDec.toNumber();
-
-    // AIU & IVA
-    const uaiuPct = taxSettings?.aiu_utilidad_pct ?? 0;
-    const ivaPct = taxSettings?.iva_pct ?? 0;
-
-    const uaiu = calcularUAIU(vef, uaiuPct).toNumber();
-    const iva = calcularIVA(uaiu, ivaPct).toNumber();
-
-    // Deducciones variables
-    const formattedDeductions = deductions.map((d) => ({
-      name: d.name,
-      percentage: d.percentage,
-      base: d.base,
-    }));
-    const dedCalc = calcularDeducciones(vef, uaiu, formattedDeductions);
-    const totalDeducciones = dedCalc.total.toNumber();
-
-    // Utilidad & Margen
-    const utilRes = calcularUtilidadNeta(vef, cra, iva, totalDeducciones);
-
-    return {
-      vtp,
-      vef,
-      cra,
-      uaiu,
-      iva,
-      ivaPct, // porcentaje realmente usado en el cálculo (fuente única para mostrar en UI)
-      totalDeducciones,
-      utilidadBruta: utilRes.bruta.toNumber(),
-      utilidadNeta: utilRes.neta.toNumber(),
-      margen: utilRes.margen.toNumber(),
-      deduccionesDetalle: dedCalc.detalle,
-    };
-  }, [items, reports, costs, taxSettings, deductions]);
+  // Cálculos matemáticos con precisión decimal (finance.ts — ARCHITECTURE.md §1.1),
+  // compartidos con el módulo de Reportes (src/lib/reportMetrics.ts) para que ambos coincidan.
+  const financialMetrics = useMemo(
+    () => computeContractMetrics(items, reports, costs, taxSettings, deductions),
+    [items, reports, costs, taxSettings, deductions],
+  );
 
   // Totalizar costos por categoría (precisión decimal)
-  const costsByCategory = useMemo(() => {
-    const categoryKeys: CostCategory[] = [
-      'materiales',
-      'mano_obra',
-      'equipos',
-      'transporte',
-      'seguridad_social',
-      'administrativos',
-      'otros',
-    ];
-    const totals: Record<CostCategory, Decimal> = Object.fromEntries(
-      categoryKeys.map((k) => [k, new Decimal(0)]),
-    ) as Record<CostCategory, Decimal>;
-
-    for (const c of costs) {
-      const key = totals[c.category] !== undefined ? c.category : 'otros';
-      totals[key] = totals[key].plus(c.value);
-    }
-
-    return categoryKeys
-      .map((category) => ({ category, value: totals[category].toNumber() }))
-      .filter((c) => c.value > 0);
-  }, [costs]);
+  const costsByCategory = useMemo(() => computeCostsByCategory(costs), [costs]);
 
   // Margen Semáforo Color (badge con punto de color, consistente con el resto de la app)
   const semaphore = useMemo(() => {

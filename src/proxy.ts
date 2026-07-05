@@ -8,8 +8,8 @@ export default async function proxy(request: NextRequest) {
 export const config = {
   matcher: [
     /*
-     * Intercepta todas las rutas excepto archivos estáticos, favicon o assets visuales comunes.
+     * Intercepta rutas de app, excluyendo archivos estáticos y assets públicos.
      */
-    '/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)',
+    '/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp|woff|woff2|ttf|otf)$).*)',
   ],
 };

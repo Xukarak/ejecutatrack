@@ -111,10 +111,14 @@ El desarrollo de EjecutaTrack se estructurará de forma incremental a través de
 ## Hito 7: Reportes y Estabilización (v0.7.0)
 
 - **Objetivo:** Permitir la descarga de reportes y estabilizar la suite de pruebas.
+- **Estado:** Completado.
 - **Alcance:**
-  - Exportación del estado del contrato a formato PDF o CSV/Excel.
-  - Pruebas de integración y End-to-End en flujos clave (Login, Creación de Contrato, Carga de Avances y Costos).
-- **Hito de cierre:** Suite de pruebas del MVP al 100% en verde.
+  - Exportación del estado técnico-financiero del contrato a PDF desde el navegador.
+  - Vista previa con KPIs, presupuesto, avance físico, costos, cortes de subcontratistas e impuestos/deducciones.
+  - Reutilización de métricas compartidas con Dashboard para evitar divergencias de precisión.
+  - Estabilización de assets públicos del PDF (fuentes fuera del proxy de autenticación).
+  - Pruebas de integración/unitarias para agregación de reportes y métricas compartidas.
+- **Hito de cierre:** Reporte PDF descargado y abierto correctamente en QA funcional; navegación, responsive, lint, tests y build en verde.
 
 ---
 

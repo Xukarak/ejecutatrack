@@ -69,7 +69,7 @@ export default function AppShell({
           label: 'Dashboard financiero',
           icon: PieChart,
         },
-        { label: 'Reportes', icon: FileText, disabled: true },
+        { href: `/contratos/${contractId}/reportes`, label: 'Reportes', icon: FileText },
       ]
     : [];
 

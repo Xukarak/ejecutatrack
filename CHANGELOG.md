@@ -4,6 +4,41 @@ Todos los cambios notables en este proyecto serán documentados en este archivo.
 
 ---
 
+## [v0.7.0] - 2026-07-04 — Cierre Hito 7: Reportes y Estabilización
+
+### Añadido
+
+- **Módulo de Reportes** (`/contratos/[id]/reportes`): vista previa ejecutiva del estado
+  técnico-financiero del contrato con KPIs, presupuesto por capítulos, avance físico, costos por
+  categoría, cortes de subcontratistas e impuestos/deducciones.
+- **Exportación PDF en navegador** con `@react-pdf/renderer`, sin API route ni persistencia en
+  Supabase Storage. El documento incluye nombre, código, cliente y fecha de generación.
+- Servicio agregador `getReportData` (`src/services/reports.ts`) que reutiliza los servicios
+  existentes protegidos por RLS de membresía.
+- `src/lib/reportMetrics.ts`: extracción del wiring financiero compartido por Dashboard y Reportes,
+  para que VTP, VEF, CRA, IVA, deducciones, utilidad neta y margen usen una sola fuente de verdad.
+- Habilitada la entrada "Reportes" en el App Shell del contrato.
+- Fuentes estáticas Inter (`public/fonts/inter-400.woff`, `public/fonts/inter-700.woff`) para
+  embebido estable en el PDF.
+
+### Corregido
+
+- **QA PDF:** el proxy de autenticación interceptaba fuentes públicas `.woff` y las redirigía a
+  `/login`, lo que podía romper el renderizado del PDF. `src/proxy.ts` ahora excluye assets de fuente
+  (`woff`, `woff2`, `ttf`, `otf`) además de imágenes.
+- El Dashboard Financiero ahora consume `computeContractMetrics` y `computeCostsByCategory`, evitando
+  divergencias futuras entre Dashboard y Reportes.
+
+### Pruebas y QA
+
+- Nuevas pruebas de `getReportData` y `reportMetrics` cubren agregación de datos, contrato vacío,
+  contrato inexistente, cálculos compartidos Dashboard/Reportes y totalización decimal por categoría.
+- Verificado en vivo: navegación desde App Shell, KPIs coincidentes con Dashboard, responsive desktop
+  y móvil sin overflow global, descarga manual del PDF y apertura correcta del archivo.
+- Validaciones de cierre: lint, pruebas y build en verde.
+
+---
+
 ## [v0.6.1] - 2026-07-02 — Modificar/Eliminar en Subcontratistas y mejoras al laboratorio visual
 
 ### Añadido
